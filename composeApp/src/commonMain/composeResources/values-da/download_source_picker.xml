@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="streams_download_choose_source">Vælg en downloadkilde</string>
+    <string name="streams_download_no_sources">Ingen kilder til download</string>
+    <string name="streams_download_no_sources_message">Ingen kilde leverede en fil, der kan downloades.</string>
+</resources>

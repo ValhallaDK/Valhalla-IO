@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_error_refused">Udbyderen afviste streamen (HTTP %1$d): kontogrænse, udløbet eller blokeret</string>
+    <string name="livetv_error_not_found">Stream ikke fundet (HTTP 404). Prøv et andet streamformat i playlistens indstillinger</string>
+    <string name="livetv_error_too_many">For mange forbindelser på denne konto (HTTP %1$d)</string>
+    <string name="livetv_error_server">Udbyderens serverfejl (HTTP %1$d)</string>
+    <string name="livetv_error_bad_stream">Udbyderen sender ikke denne kanal ordentligt lige nu</string>
+    <string name="livetv_error_unreachable">Kan ikke nå udbyderen lige nu</string>
+    <string name="livetv_error_drm">Denne kanal er beskyttet og kunne ikke låses op</string>
+    <string name="livetv_error_not_playing">Denne kanal afspilles ikke lige nu</string>
+</resources>

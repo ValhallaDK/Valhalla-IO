@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="sports_channel_checks">Kanaltjek</string>
+    <string name="sports_channel_checks_off">Fra</string>
+    <string name="sports_channel_checks_off_description">Spring automatiske tjek over.</string>
+    <string name="sports_channel_check_checking">Kontrollerer…</string>
+    <string name="sports_channel_check_available">Tilgængelig</string>
+    <string name="sports_channel_check_unavailable">Ikke tilgængelig</string>
+    <string name="sports_channel_check_protected">Beskyttet</string>
+</resources>

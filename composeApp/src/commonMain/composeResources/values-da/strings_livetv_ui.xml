@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_ui_none">Ingen</string>
+    <string name="livetv_ui_zone_india">Indien</string>
+    <string name="livetv_ui_cal_upcoming_row">Kommende-række på Hjem</string>
+    <string name="livetv_ui_calendar">Kalender</string>
+    <string name="livetv_ui_off">Fra</string>
+    <string name="livetv_ui_channel_count">%1$d kanaler</string>
+    <string name="livetv_ui_expires_in">Udløber om %1$s</string>
+    <string name="livetv_ui_connected">Forbundet</string>
+    <string name="livetv_ui_profile_n">Profil %1$d</string>
+    <string name="livetv_ui_movies">Film</string>
+    <string name="livetv_ui_series">Serier</string>
+    <string name="livetv_ui_netfolder_failed">Netværksmappen virkede ikke</string>
+    <string name="livetv_ui_sync_not_now">Ikke nu</string>
+    <string name="livetv_ui_sync_turn_on">Slå til</string>
+    <string name="livetv_ui_sync_now">Synkronisér nu</string>
+    <string name="livetv_ui_cancel">Annuller</string>
+    <string name="livetv_ui_continue">Fortsæt</string>
+    <string name="livetv_ui_sync_on">Til</string>
+    <string name="livetv_ui_syncpart_home_rows">Rækker på forsiden</string>
+    <string name="livetv_ui_syncpart_sports">Sport</string>
+    <string name="livetv_ui_syncpart_calendar">Kalender</string>
+    <string name="livetv_ui_multiview">Multivisning</string>
+    <string name="livetv_ui_pick_favorites">Vælg favoritter</string>
+    <string name="livetv_ui_select_all">Vælg alle</string>
+    <string name="livetv_ui_clear">Ryd</string>
+    <string name="livetv_ui_favs_added">Tilføjet %1$d til Favoritter</string>
+    <string name="livetv_ui_favs_removed">Fjernede %1$d fra Favoritter</string>
+    <string name="livetv_ui_cal_always_using">Bruger altid %1$s til %2$s</string>
+    <string name="livetv_ui_rec_settings">Optageindstillinger</string>
+    <string name="livetv_ui_rec_network">Netværk</string>
+    <string name="livetv_rec_offline_cancel">Annuller download</string>
+    <string name="livetv_rec_offline_retry">Prøv download igen</string>
+    <string name="livetv_rec_offline_remove">Fjern download</string>
+    <string name="livetv_ui_all">Alle</string>
+    <string name="livetv_ui_all_playlists">Alle playlister</string>
+    <string name="livetv_ui_add_multiview">Tilføj til Multivisning</string>
+    <string name="livetv_ui_backups">Sikkerhedskopier</string>
+    <string name="livetv_ui_also_showing">&quot;Viser også %1$s&quot;</string>
+    <string name="livetv_ui_this_game">DENNE KAMP</string>
+    <string name="livetv_ui_addon_stream">Tilføjelsesstream · %1$s</string>
+    <string name="livetv_ui_back">Tilbage</string>
+    <string name="livetv_ui_mv_reconnecting">Genopretter forbindelse…</string>
+    <string name="livetv_ui_retry">Prøv igen</string>
+    <string name="livetv_ui_mv_next">Næste: %1$s</string>
+    <string name="livetv_ui_mv_pane_n">Rude %1$d</string>
+    <string name="livetv_ui_mv_none_in">Ingen kanaler i %1$s</string>
+    <string name="livetv_ui_mv_no_match">Ingen matchende kanaler.</string>
+    <string name="livetv_ui_sports">Sport</string>
+    <string name="livetv_ui_groups_label">Grupper</string>
+    <string name="livetv_ui_all_groups">Alle</string>
+    <string name="livetv_ui_layout">Layout</string>
+    <string name="livetv_ui_pane">Rude</string>
+    <string name="livetv_country_us">USA</string>
+    <string name="livetv_country_gb">Storbritannien</string>
+    <string name="livetv_country_ie">Irland</string>
+    <string name="livetv_country_au">Australien</string>
+    <string name="livetv_country_in">Indien</string>
+    <string name="livetv_stream_format_auto">Automatisk</string>
+    <string name="livetv_playlist_default_name">Playliste</string>
+    <plurals name="livetv_ui_hours">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d timer</item>
+    </plurals>
+    <plurals name="livetv_ui_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dage</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="other">%1$d minutter</item>
+    </plurals>
+    <plurals name="livetv_ui_groups">
+        <item quantity="one">%1$d gruppe</item>
+        <item quantity="other">%1$d grupper</item>
+    </plurals>
+    <plurals name="livetv_ui_channels_n">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanaler</item>
+    </plurals>
+    <plurals name="livetv_ui_favs_in_group">
+        <item quantity="one">%1$d favorit i denne gruppe</item>
+        <item quantity="other">%1$d favoritter i denne gruppe</item>
+    </plurals>
+    <plurals name="livetv_ui_hours_short">
+        <item quantity="one">%1$d t.</item>
+        <item quantity="other">%1$d t.</item>
+    </plurals>
+    <plurals name="livetv_ui_minutes_short">
+        <item quantity="one">%1$d min.</item>
+        <item quantity="other">%1$d min.</item>
+    </plurals>
+</resources>

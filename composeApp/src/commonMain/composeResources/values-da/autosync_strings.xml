@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="settings_playback_subtitle_auto_sync">Automatisk synkronisering af undertekster</string>
+    <string name="settings_playback_auto_sync_mode_aggressive">Automatisk synkronisering: Grundig</string>
+    <string name="settings_playback_auto_sync_mode_passive">Automatisk synkronisering: Hurtig</string>
+    <string name="settings_playback_auto_sync_tolerance_off">Fra</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_sports_exclude_title">Udeluk en titel</string>
+    <string name="livetv_sports_excluded_titles">Udelukkede titler</string>
+</resources>

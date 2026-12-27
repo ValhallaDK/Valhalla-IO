@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_goal_popups">Mål-popups under visning</string>
+    <string name="livetv_goal_title">MÅL · %1$s</string>
+    <string name="livetv_score_title">%1$s SCORER!</string>
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="vpn_profiles_title">&quot;VPN-profiler&quot;</string>
+    <string name="vpn_connection_unavailable">&quot;Ikke forbundet&quot;</string>
+    <string name="vpn_connected_app">&quot;Forbundet · Hele appen&quot;</string>
+    <string name="vpn_connecting">&quot;Forbinder…&quot;</string>
+    <string name="vpn_waiting_handshake">&quot;Venter på en bekræftet VPN-forbindelse&quot;</string>
+    <string name="vpn_connection_failed">&quot;Kunne ikke bekræfte en VPN-forbindelse&quot;</string>
+    <string name="vpn_select_wireguard_profile">&quot;Vælg en gemt VPN-profil for at forbinde.&quot;</string>
+    <string name="vpn_active_app_detail">&quot;Appen bruger VPN til internettrafik.&quot;</string>
+    <string name="vpn_import_title">&quot;Importér konfiguration&quot;</string>
+    <string name="vpn_wireguard_detail">&quot;Importér en .conf-fil&quot;</string>
+    <string name="vpn_saved_profiles_title">&quot;Gemte profiler&quot;</string>
+    <string name="vpn_profiles_empty_detail">&quot;Importér en konfiguration for at komme i gang.&quot;</string>
+    <string name="vpn_allow_lan">&quot;Tillad LAN-adgang&quot;</string>
+    <string name="vpn_scope_off_detail">&quot;Behold VPN-beskyttelse slået fra&quot;</string>
+    <string name="vpn_profiles_importing">&quot;Importerer konfiguration…&quot;</string>
+    <string name="vpn_profiles_imported">&quot;Konfiguration importeret.&quot;</string>
+    <string name="vpn_profiles_storage_failed">&quot;Kunne ikke åbne det krypterede profillager.&quot;</string>
+    <string name="vpn_profiles_empty">&quot;Ingen gemte profiler.&quot;</string>
+    <string name="vpn_profiles_select">&quot;Brug denne profil&quot;</string>
+    <string name="vpn_profiles_selected">&quot;Valgt til VPN-forbindelser&quot;</string>
+    <string name="vpn_profiles_clear_selection">&quot;Ryd valg&quot;</string>
+    <string name="vpn_profiles_selection_saved">&quot;Profilvalg gemt.&quot;</string>
+    <string name="vpn_profiles_selection_failed">&quot;Kunne ikke vælge den gemte profil.&quot;</string>
+    <string name="vpn_profiles_unreadable">&quot;Gemt profil kan ikke låses op&quot;</string>
+    <string name="vpn_profiles_remove">&quot;Fjern&quot;</string>
+    <string name="vpn_profiles_remove_question">&quot;Fjern gemt VPN-profil?&quot;</string>
+    <string name="vpn_profiles_removed">&quot;Gemt profil fjernet.&quot;</string>
+    <string name="vpn_profiles_remove_failed">&quot;Kunne ikke fjerne den gemte profil.&quot;</string>
+    <string name="vpn_profiles_back">&quot;Tilbage&quot;</string>
+    <string name="vpn_scope_title">&quot;Automatisk beskyttelse&quot;</string>
+    <string name="vpn_scope_off">&quot;Fra&quot;</string>
+    <string name="vpn_scope_http">&quot;Kun HTTP-streams&quot;</string>
+    <string name="vpn_scope_app">&quot;Hele appen&quot;</string>
+    <string name="vpn_scope_saved">&quot;VPN-omfang gemt.&quot;</string>
+    <string name="vpn_scope_failed">&quot;Kunne ikke gemme VPN-omfanget.&quot;</string>
+    <string name="vpn_turn_off">&quot;Slå fra&quot;</string>
+    <string name="vpn_connected_http">&quot;Forbundet · Kun HTTP-streams&quot;</string>
+    <string name="vpn_scope_http_https">&quot;HTTP- og HTTPS-streams&quot;</string>
+    <string name="vpn_connected_web">&quot;Forbundet · HTTP- og HTTPS-streams&quot;</string>
+    <string name="vpn_profiles_description">&quot;Importér OpenVPN- og WireGuard-konfigurationer&quot;</string>
+    <string name="vpn_service_credentials">&quot;Loginoplysninger til OpenVPN-tjenesten&quot;</string>
+    <string name="vpn_service_username">&quot;Tjenestens brugernavn&quot;</string>
+    <string name="vpn_service_password">&quot;Tjenestens adgangskode&quot;</string>
+    <string name="vpn_apply_all">&quot;Alle profiler&quot;</string>
+</resources>

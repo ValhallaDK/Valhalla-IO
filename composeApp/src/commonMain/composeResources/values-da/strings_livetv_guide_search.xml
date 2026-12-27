@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_guide_search_channels">Kanaler</string>
+    <string name="livetv_guide_search_shows">Programmer i guiden</string>
+</resources>

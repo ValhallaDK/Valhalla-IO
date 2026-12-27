@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="dlp_show_button">Vis knappen Download</string>
+    <string name="settings_playback_still_watching_needs">Slå “%1$s” til for at bruge dette.</string>
+</resources>

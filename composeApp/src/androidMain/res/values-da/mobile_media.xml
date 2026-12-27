@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="nt_music">&quot;Musik&quot;</string>
+    <string name="nt_close">&quot;Luk&quot;</string>
+    <string name="nt_play">&quot;Afspil&quot;</string>
+    <string name="nt_pause">&quot;Pause&quot;</string>
+    <string name="nt_previous">&quot;Forrige&quot;</string>
+    <string name="nt_next">&quot;Næste&quot;</string>
+    <string name="nt_shuffle">&quot;Bland&quot;</string>
+    <string name="nt_repeat">&quot;Gentag alle&quot;</string>
+    <string name="nt_repeat_one">&quot;Gentag ét nummer&quot;</string>
+    <string name="nt_download">&quot;Download&quot;</string>
+    <string name="nt_download_quality">&quot;Downloadkvalitet&quot;</string>
+    <string name="nt_downloads">&quot;Downloads&quot;</string>
+    <string name="nt_remove">&quot;Fjern&quot;</string>
+    <string name="nt_user">&quot;Brugernavn&quot;</string>
+    <string name="nt_password">&quot;Adgangskode&quot;</string>
+    <string name="nt_disconnect">&quot;Afbryd forbindelse&quot;</string>
+    <string name="nt_search">&quot;Søg&quot;</string>
+    <string name="nt_history">&quot;Historie&quot;</string>
+    <string name="nt_clear">&quot;Ryd historik&quot;</string>
+    <string name="nt_empty">&quot;Intet her endnu&quot;</string>
+    <string name="nt_back">&quot;Tilbage&quot;</string>
+    <string name="nt_queue">&quot;Kø&quot;</string>
+    <string name="nt_enqueue">&quot;Tilføj til kø&quot;</string>
+    <string name="nt_name">&quot;Playlistens navn&quot;</string>
+    <string name="nt_save">&quot;Gem&quot;</string>
+    <string name="nt_expand">&quot;Fuld skærm&quot;</string>
+</resources>

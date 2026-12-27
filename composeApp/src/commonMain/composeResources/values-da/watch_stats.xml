@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="watch_stats_title">Visningsstatistik</string>
+    <string name="watch_stats_tracking">Spor visningsaktivitet</string>
+    <string name="watch_stats_today">I dag</string>
+    <string name="watch_stats_this_week">Denne uge</string>
+    <string name="watch_stats_all_time">Al tid</string>
+    <string name="watch_stats_live">Live-tv-tid</string>
+    <string name="watch_stats_duration_hours_minutes">%1$d t %2$d min</string>
+    <string name="watch_stats_duration_minutes">%1$d min.</string>
+</resources>

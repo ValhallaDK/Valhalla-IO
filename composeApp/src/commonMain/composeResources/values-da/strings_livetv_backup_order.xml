@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_backups_playlist_tag">Playliste</string>
+    <string name="livetv_backup_order_title">Kanalrækkefølge</string>
+    <string name="livetv_backup_order_by_quality">Kvalitet</string>
+    <string name="livetv_game_sort_sources">Sorter kilder</string>
+</resources>

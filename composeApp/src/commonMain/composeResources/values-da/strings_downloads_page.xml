@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="dlp_settings">Indstillinger for downloads</string>
+    <string name="dlp_where">Hvor de gemmes</string>
+    <string name="dlp_quality">Kvalitet</string>
+    <string name="dlp_when">Hvornår</string>
+    <string name="dlp_backup">Sikkerhedskopi</string>
+    <string name="dlp_movies">Film og serier</string>
+    <string name="dlp_videos">Videoer</string>
+    <string name="dlp_music">Musik</string>
+    <string name="dlp_filter_all">Alle</string>
+    <string name="dlp_waiting">Venter</string>
+    <string name="dlp_waiting_wifi">Venter på Wi-Fi</string>
+    <string name="dlp_paused">Sat på pause</string>
+    <string name="dlp_remove">Fjern</string>
+</resources>

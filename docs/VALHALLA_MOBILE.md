@@ -11,3 +11,9 @@ The build defaults to the official Nuvio API URL and the public publishable clie
 Run the Valhall IO Android CI workflow to obtain an independent debug APK. This workflow does not publish to upstream, and is separate from the inherited upstream release pipelines. The APK includes the public Nuvio account configuration by default. An actual sign-in and sync test on a device is still required.
 
 Install alongside the original app, test login and sync with a separate backup or noncritical test profile first, then check saved playlists, favorites and settings. Do not rely on cloud sync across the TV fork (which uses a different codebase).
+
+## Danish localization
+
+Danish is the initial app-language preference; explicit existing choices are preserved. Danish can also be chosen under Settings → Appearance → App language. The original English and other languages remain available.
+
+Danish strings and plurals cover the main mobile app, Android media features, and VPN controls. Matching translations were adapted from the GPL-3.0 [NuvioPlusIPTV Danish resources](https://github.com/homelessbrian/NuvioPlusIPTV/tree/dev/app/src/main/res/values-da) with additional mobile-specific translations. Not all specialist strings and hard-coded text have yet been translated; missing entries fall back to the existing English resources. This UI localization does not change content/provider metadata or subtitles.

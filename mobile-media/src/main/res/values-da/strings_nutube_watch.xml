@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="watch_full_screen">&quot;Fuld skærm&quot;</string>
+    <string name="watch_captions">&quot;Undertekster&quot;</string>
+    <string name="watch_chapters">&quot;Kapitler&quot;</string>
+    <string name="watch_replay">&quot;Se igen&quot;</string>
+    <string name="watch_live">&quot;LIVE&quot;</string>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="music_tab_home">&quot;Hjem&quot;</string>
+    <string name="music_tab_explore">&quot;Gå på opdagelse&quot;</string>
+    <string name="music_tab_library">&quot;Bibliotek&quot;</string>
+    <string name="music_tab_local">&quot;LOKAL&quot;</string>
+    <string name="music_tab_search">&quot;Søg&quot;</string>
+    <string name="music_p2_album">&quot;Album&quot;</string>
+    <string name="music_p2_artist">&quot;Kunstner&quot;</string>
+    <string name="music_p2_google_drive_connected">&quot;Google Drev forbundet&quot;</string>
+    <string name="music_tab_discover">&quot;Opdag&quot;</string>
+    <string name="music_error_load">&quot;Kunne ikke indlæse din musik.&quot;</string>
+    <string name="music_error_library">&quot;Kunne ikke indlæse dit musikbibliotek.&quot;</string>
+    <string name="music_error_search">&quot;Søgning mislykkedes.&quot;</string>
+    <string name="music_error_page">&quot;Kunne ikke åbne siden.&quot;</string>
+    <string name="music_error_explore">&quot;Kunne ikke indlæse Opdag.&quot;</string>
+    <string name="music_error_category">&quot;Kunne ikke åbne kategorien.&quot;</string>
+    <string name="music_share_start_failed">&quot;Kunne ikke starte deling.&quot;</string>
+    <string name="music_share_read_failed">&quot;Kunne ikke læse filen.&quot;</string>
+    <string name="music_share_this_device">&quot;Denne enhed&quot;</string>
+    <string name="music_share_page_title">&quot;Valhall IO Musik&quot;</string>
+    <string name="music_share_download_all">&quot;Download alle (.zip)&quot;</string>
+    <string name="music_share_search_hint">&quot;Søg efter titel, kunstner eller album&quot;</string>
+    <string name="music_share_no_match">&quot;Ingen numre matcher søgningen.&quot;</string>
+    <string name="music_share_choose_track">&quot;Vælg et nummer&quot;</string>
+    <string name="music_share_now_artist">&quot;Din musik, streamet fra tv’et&quot;</string>
+    <string name="music_share_shuffle">&quot;Bland&quot;</string>
+    <string name="music_share_previous">&quot;Forrige&quot;</string>
+    <string name="music_share_play">&quot;Afspil&quot;</string>
+    <string name="music_share_next">&quot;\&quot;Næste\&quot;&quot;</string>
+    <string name="music_share_repeat_off">&quot;Gentagelse fra&quot;</string>
+    <string name="music_share_repeat_one">&quot;Gentag ét nummer&quot;</string>
+    <string name="music_share_repeat_all">&quot;Gentag alle&quot;</string>
+    <string name="music_share_download">&quot;Download&quot;</string>
+    <string name="music_share_volume">&quot;Lydstyrke&quot;</string>
+    <string name="music_player_no_radio">&quot;Ingen radionumre fundet.&quot;</string>
+    <string name="music_player_radio_failed">&quot;Kunne ikke starte radioen.&quot;</string>
+    <string name="music_drive_cant_reach_google">&quot;\&quot;Kunne ikke nå Google. Prøv igen.\&quot;&quot;</string>
+    <string name="music_drive_signin_not_started">&quot;Google startede ikke login.&quot;</string>
+    <string name="music_drive_declined">&quot;Adgang til Google Drev blev afvist.&quot;</string>
+    <string name="music_drive_code_expired">&quot;Login-koden er udløbet. Prøv igen.&quot;</string>
+    <string name="music_drive_connect_first">&quot;Forbind Google Drev først.&quot;</string>
+    <string name="music_drive_no_local">&quot;Ingen lokal musik at uploade.&quot;</string>
+    <string name="music_drive_cant_reach">&quot;Kunne ikke kontakte Google Drev.&quot;</string>
+    <string name="music_phone_setup_failed">&quot;Kunne ikke starte telefonens opsætningsside.&quot;</string>
+    <string name="music_party_channel_description">&quot;Vises, mens en lyttefest er åben&quot;</string>
+    <string name="music_party_notification_title">&quot;Lyttefesten er live&quot;</string>
+    <string name="music_party_notification_text">&quot;Gæster kan tilføje sange fra festsiden.&quot;</string>
+    <string name="music_playback_channel_name">&quot;Musikafspilning&quot;</string>
+    <string name="music_playback_channel_description">&quot;Betjening af musikafspilning i Valhall IO&quot;</string>
+    <string name="music_downloads_channel_name">&quot;Musikdownloads&quot;</string>
+    <string name="music_party_channel_name">&quot;Lyttefest&quot;</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_audio_sync_settings">Lydsynkronisering pr. kanal</string>
+    <string name="livetv_audio_sync_none">Ingen</string>
+    <string name="livetv_audio_sync_reset_all">%1$d kanaler · Nulstil alle</string>
+</resources>

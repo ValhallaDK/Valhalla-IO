@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_sports_match_center">Kamp</string>
+    <string name="livetv_sports_match_overview">Oversigt</string>
+    <string name="livetv_sports_match_timeline">Begivenheder</string>
+    <string name="livetv_sports_match_stats">Statistik</string>
+    <string name="livetv_sports_match_lineups">Startopstillinger</string>
+    <string name="livetv_sports_match_table">Stilling</string>
+    <string name="livetv_sports_match_table_projected">Livetabel</string>
+    <string name="livetv_sports_match_incident_score">Resultat</string>
+    <string name="livetv_sports_match_incident_substitution">Udskiftning</string>
+    <string name="livetv_sports_match_incident_card">Kort</string>
+    <string name="livetv_sports_match_team_stats">HOLDSTATISTIK</string>
+    <string name="livetv_sports_match_win_probability">VINDERSANDSYNLIGHED</string>
+    <string name="livetv_sports_match_info">Kampinfo</string>
+    <string name="livetv_sports_match_weather">Vejr</string>
+    <string name="livetv_sports_match_referee">Dommer</string>
+    <string name="livetv_sports_match_attendance">Tilskuere</string>
+    <string name="livetv_sports_match_draw">UAFGJORT</string>
+</resources>

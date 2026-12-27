@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="iptv_sports_guide_showing_now">Viser den nu</string>
+    <string name="iptv_sports_guide_something_else_now">Noget andet på nu</string>
+    <string name="iptv_sports_guide_on_now_listed_at">På nu: %1$s · kampen er opført kl. %2$s</string>
+    <string name="iptv_sports_guide_shows_at">Viser den kl. %1$s</string>
+    <string name="iptv_sports_guide_on_now">På nu: %1$s</string>
+    <string name="iptv_sports_guide_listing_ended">Dens opførsel er slut</string>
+    <string name="iptv_sports_guide_not_in_guide">Ikke i denne kanals guide</string>
+    <string name="iptv_sports_network_no_guide_info">Ingen guideinfo</string>
+    <string name="iptv_sports_nuvio_sports_tip">&quot; Tip: %1$s (%2$s) har genudsendelser af de fleste kampe: tilføj den under Tilføjelser.&quot;</string>
+    <string name="iptv_sports_opening_video">Åbner videoen…</string>
+    <string name="iptv_sports_video_cant_play">Den video kan ikke afspilles lige nu. Prøv en anden.</string>
+    <string name="iptv_sports_looking_for_replays">Leder efter genudsendelser og højdepunkter…</string>
+    <string name="iptv_sports_replays_from_addons">Genudsendelser og højdepunkter kommer fra sportstilføjelser, der tilbyder dem (HighFly Premium, StremVerse…). Ingen af dine tilføjelser gør det endnu: installér én under Tilføjelser, så vises de her.</string>
+    <string name="iptv_sports_replays_added_later">De tilføjes ofte et par timer efter, kampen er slut.</string>
+    <string name="iptv_sports_looking_through_channels">Gennemgår dine kanaler…</string>
+    <string name="iptv_sports_saved_game_on_channel">Gemt: %1$s på %2$s</string>
+    <string name="iptv_sports_saved_games_use_channel">Gemt: %1$s-kampe bruger %2$s</string>
+    <string name="iptv_sports_saved_league_events">Gemt: %1$s-begivenheder bruger %2$s</string>
+    <string name="iptv_sports_just_this_game">Kun denne kamp</string>
+    <string name="iptv_sports_pick_channel_for_game">Vælg kanalen til %1$s</string>
+    <string name="iptv_sports_win_chance_short">%1$d%% vinderchance</string>
+    <string name="iptv_sports_record_for">Optag i</string>
+    <string name="iptv_sports_none_for_game">Ingen til denne kamp</string>
+    <string name="iptv_sports_use_channel_for_more">Brug %1$s til flere kampe?</string>
+    <string name="iptv_sports_yes_every_game">Ja, alle %1$s-kampe</string>
+    <string name="iptv_sports_yes_every_league_event">Ja, alle %1$s-begivenheder</string>
+    <string name="iptv_search_show_more">Vis %1$d mere</string>
+    <string name="iptv_sports_region_all">Alle regioner</string>
+    <string name="iptv_sports_score_alerts_off">Scorealarmer fra for denne kamp</string>
+    <string name="iptv_rec_watch">Se</string>
+    <string name="iptv_sports_score_alerts_on">📣  Scorealarmer til</string>
+    <string name="iptv_sports_score_alerts">📣  Scorealarmer</string>
+    <string name="iptv_sports_replays_heading">GENUDSENDELSER OG HØJDEPUNKTER</string>
+    <string name="iptv_sports_showing_it_label">VISER DEN</string>
+    <string name="iptv_sports_maybe_label">MÅSKE</string>
+    <string name="iptv_sports_channel_name">Kanalnavn</string>
+    <string name="iptv_sports_postponed">Udsat</string>
+    <string name="iptv_sports_replay_full_game">Hele kampen</string>
+    <string name="iptv_sports_replay_condensed">Forkortet</string>
+    <string name="iptv_sports_tab_matches">KAMPE</string>
+    <string name="iptv_sports_tab_fight_card">KAMPKORT</string>
+    <string name="iptv_sports_tab_leaderboard">STILLING</string>
+    <string name="iptv_sports_tab_results">Resultater</string>
+    <string name="iptv_sports_live">LIVE</string>
+    <string name="iptv_sports_open">Åben</string>
+    <string name="iptv_sports_channel_not_used">%1$s bruges ikke til denne kamp</string>
+    <string name="iptv_sports_guess_reason">Gæt: %1$s</string>
+    <string name="iptv_search_tag_playing">AFSPILLER</string>
+    <string name="iptv_sports_scores_unreachable">Kunne ikke nå resultattjenesten (%1$s). Viser det, der blev gemt.</string>
+    <string name="iptv_sports_no_answer">intet svar</string>
+    <string name="iptv_sports_shared_copy_not_yet">den delte kopi havde det ikke endnu</string>
+    <plurals name="iptv_sports_shown_on_channels">
+        <item quantity="one">Vises på %1$d af dine kanaler</item>
+        <item quantity="other">Vises på %1$d af dine kanaler</item>
+    </plurals>
+    <plurals name="iptv_sports_region_channels_count">
+        <item quantity="one">1 kanal</item>
+        <item quantity="other">%1$d kanaler</item>
+    </plurals>
+</resources>

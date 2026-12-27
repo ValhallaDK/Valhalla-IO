@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="mgp_full_replay">Hele kampen</string>
+    <string name="mgp_catchup_from">%1$s bagudsyn</string>
+    <string name="mgp_your_recording">Din optagelse</string>
+    <string name="mgp_recorded_on">Optaget %1$s</string>
+    <string name="mgp_get_nuvio_sports">Hent Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Intet at se igen i dine playlister. Tilføjelsen Nuvio Live Sports har genudsendelser af mange kampe.</string>
+    <string name="mgp_tag_recorded">Optaget</string>
+</resources>

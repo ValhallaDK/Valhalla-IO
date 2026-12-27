@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="download_picker_choose_episode">Vælg et afsnit at downloade.</string>
+    <string name="download_picker_no_episodes">Ingen afsnit til download</string>
+</resources>

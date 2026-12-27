@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="mopt_playback">&quot;Afspilning&quot;</string>
+    <string name="mopt_quality">&quot;Kvalitet&quot;</string>
+    <string name="mopt_auto">&quot;Automatisk&quot;</string>
+    <string name="mopt_codec">&quot;Videocodec&quot;</string>
+    <string name="mopt_on">&quot;Til&quot;</string>
+    <string name="mopt_off">&quot;Fra&quot;</string>
+    <string name="mopt_volume">&quot;Lydstyrke&quot;</string>
+    <string name="mopt_live_chat">&quot;Livechat&quot;</string>
+    <string name="mopt_medium">&quot;Mellem&quot;</string>
+    <string name="mopt_large">&quot;Stor&quot;</string>
+    <string name="mopt_chat_opacity">&quot;Baggrundens uigennemsigtighed&quot;</string>
+    <string name="mopt_white">&quot;Hvid&quot;</string>
+    <string name="mopt_gold">&quot;Guld&quot;</string>
+    <string name="mopt_dearrow_titles">&quot;DeArrow-titler&quot;</string>
+    <string name="mopt_dearrow_thumbnails">&quot;DeArrow-miniaturebilleder&quot;</string>
+    <string name="mopt_sponsor_ask">&quot;Spørg, før der springes over&quot;</string>
+    <string name="mopt_continue_home">&quot;Fortsæt med at se på Start&quot;</string>
+    <string name="mopt_remember_tab">&quot;Husk sidste fane&quot;</string>
+    <string name="mopt_hide_shorts">&quot;Skjul Shorts&quot;</string>
+    <string name="mopt_set">&quot;Indstil&quot;</string>
+    <string name="mopt_add">&quot;Tilføj&quot;</string>
+    <string name="mopt_move_up">&quot;Flyt op&quot;</string>
+    <string name="mopt_download_quality">&quot;Downloadkvalitet&quot;</string>
+    <string name="mopt_autoplay">&quot;Automatisk afspilning&quot;</string>
+    <string name="mopt_skip_silence">&quot;Spring stilhed over&quot;</string>
+    <string name="mopt_speed">&quot;Afspilningshastighed&quot;</string>
+    <string name="mopt_prefer_addons">&quot;Foretræk tilføjelseskilder&quot;</string>
+    <string name="mopt_install">&quot;Installér&quot;</string>
+    <string name="mopt_disconnect">&quot;Afbryd forbindelse&quot;</string>
+    <string name="mopt_api_key">&quot;API-nøgle&quot;</string>
+</resources>

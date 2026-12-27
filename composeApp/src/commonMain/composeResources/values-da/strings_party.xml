@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="party_host">Vært</string>
+    <string name="party_you">Dig</string>
+    <string name="party_status_ready">Ser</string>
+    <string name="party_status_buffering">Bufferer…</string>
+    <string name="party_status_loading">Indlæser...</string>
+    <string name="party_switch_confirm">Skift</string>
+    <string name="party_reconnecting">Genopretter forbindelse…</string>
+</resources>

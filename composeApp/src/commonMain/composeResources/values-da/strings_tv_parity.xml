@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="mobile_sports_label">Kun Sport Hub</string>
+    <string name="mobile_show_episode_numbers">Afsnitsnumre</string>
+    <string name="mobile_show_group_counts">Antal kanaler</string>
+    <string name="mobile_group_icons">Gruppeikoner</string>
+    <string name="mobile_music_enabled">Musik</string>
+    <string name="mobile_auto_clean">Automatisk oprydning af kanalnavne</string>
+</resources>

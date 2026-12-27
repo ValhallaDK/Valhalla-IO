@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="mhome_made_for_you">&quot;Skabt til dig&quot;</string>
+    <string name="mhome_tag_repeat">&quot;GENTAG&quot;</string>
+    <string name="mhome_tag_for_you">&quot;TIL DIG&quot;</string>
+    <string name="mhome_tag_new">&quot;Ny&quot;</string>
+    <string name="mhome_on_repeat_sub">&quot;Dine seneste topnumre&quot;</string>
+    <string name="mhome_rediscover">&quot;Genopdag&quot;</string>
+    <string name="mhome_rediscover_sub">&quot;Synes godt om for nogen tid siden&quot;</string>
+    <string name="mhome_new_releases">&quot;Nye udgivelser&quot;</string>
+    <string name="mhome_edit_title">&quot;Musikforside&quot;</string>
+    <string name="mhome_reset">&quot;Nulstil til standardrækkefølge&quot;</string>
+    <string name="mhome_drag">&quot;Træk for at flytte&quot;</string>
+    <string name="mhome_home_rows">&quot;Rækker på forsiden&quot;</string>
+    <string name="mhome_home_rows_sub">&quot;Vælg og sortér rækkerne på musikforsiden&quot;</string>
+    <string name="mhome_row_jump_sub">&quot;Stort kort øverst&quot;</string>
+    <string name="mhome_row_quick_sub">&quot;Sange valgt ud fra det, du lytter til&quot;</string>
+    <string name="mhome_row_made_sub">&quot;Daglige miks, På repeat, Genopdag&quot;</string>
+    <string name="mhome_row_recents_sub">&quot;Sange, du har afspillet for nylig&quot;</string>
+    <string name="mhome_row_playlists_sub">&quot;Afspilningslister, du har lavet her&quot;</string>
+    <string name="mhome_row_because">&quot;Fordi du lyttede til…&quot;</string>
+    <string name="mhome_row_because_sub">&quot;Én række per favoritkunstner&quot;</string>
+    <string name="mhome_row_releases_sub">&quot;Fra kunstnere, du lytter til, og lignende kunstnere&quot;</string>
+    <string name="mhome_row_videos_sub">&quot;Åbner videoafspilleren&quot;</string>
+    <string name="mhome_row_service">&quot;Rækker fra musiktjenesten&quot;</string>
+    <string name="mhome_row_service_sub">&quot;Stemninger, hitlister og resten af feedet&quot;</string>
+    <string name="nutube_cw_title">&quot;Fortsæt med at se&quot;</string>
+    <string name="nutube_cw_left">&quot;%1$d min tilbage&quot;</string>
+</resources>

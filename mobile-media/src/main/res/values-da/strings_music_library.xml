@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="music_lib_save">&quot;Gem&quot;</string>
+    <string name="music_lib_saved_on">&quot;Gemt&quot;</string>
+    <string name="music_lib_follow">&quot;Følg&quot;</string>
+    <string name="music_lib_following">&quot;Følger&quot;</string>
+    <string name="music_lib_playlists">&quot;Afspilningslister&quot;</string>
+    <string name="music_lib_songs">&quot;Sange&quot;</string>
+    <string name="music_lib_saved">&quot;Gemt&quot;</string>
+    <string name="music_lib_all">&quot;Alle&quot;</string>
+    <string name="music_lib_sort_added">&quot;Senest tilføjet&quot;</string>
+    <string name="music_lib_sort_az">&quot;A–Å&quot;</string>
+    <string name="music_lib_newest">&quot;Nyeste først&quot;</string>
+    <string name="music_lib_by_artist">&quot;Kunstner&quot;</string>
+    <string name="music_lib_history">&quot;Historie&quot;</string>
+    <string name="music_lib_kind_album">&quot;Album&quot;</string>
+    <string name="music_lib_kind_playlist">&quot;Playliste&quot;</string>
+    <string name="music_lib_kind_artist">&quot;Kunstner&quot;</string>
+    <string name="music_lib_you">&quot;Dig&quot;</string>
+    <string name="music_lib_nothing">&quot;Intet her endnu&quot;</string>
+    <string name="music_lib_download_all">&quot;Download alle&quot;</string>
+    <string name="music_lib_more">&quot;Mere&quot;</string>
+</resources>

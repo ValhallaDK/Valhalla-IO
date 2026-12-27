@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_pause_buffer_channel_stopped">Kanalen holdt op med at sende video, så den er tilbage til live.</string>
+    <string name="livetv_recent_clear">Ryd senest sete</string>
+    <string name="livetv_recent_cleared">Senest sete ryddet</string>
+    <string name="livetv_recent_remove">Fjern fra senest sete</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <plurals name="music_share_track_count">
+        <item quantity="one">&quot;%1$d nummer&quot;</item>
+        <item quantity="other">&quot;%1$d numre&quot;</item>
+    </plurals>
+</resources>

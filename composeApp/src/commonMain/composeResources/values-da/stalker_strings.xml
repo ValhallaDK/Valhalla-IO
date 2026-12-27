@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_add_stalker">Tilføj Stalker-portal</string>
+    <string name="livetv_stalker_portal">Portalens URL</string>
+    <string name="livetv_stalker_mac">Registreret MAC-adresse</string>
+    <string name="livetv_stalker_load_guide">Indlæs portalens guide</string>
+    <string name="livetv_stalker_device_options">Udbyderens enhedsindstillinger</string>
+    <string name="livetv_stalker_serial">Serienummer (valgfrit)</string>
+    <string name="livetv_stalker_device_id">Enheds-ID (valgfrit)</string>
+    <string name="livetv_stalker_device_id2">Enheds-ID 2 (valgfrit)</string>
+    <string name="livetv_stalker_signature">Signatur (valgfri)</string>
+    <string name="livetv_stalker_language">Sprogkode</string>
+    <string name="livetv_stalker_optional_login">Udbyderlogin (valgfrit)</string>
+</resources>

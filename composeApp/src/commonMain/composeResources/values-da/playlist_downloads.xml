@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="playlist_download_movie">Download film</string>
+    <string name="playlist_download_confirm">Download</string>
+    <string name="playlist_download_checking_size">Tjekker downloadstørrelse…</string>
+    <string name="playlist_download_size_exact">Størrelse · %1$s</string>
+    <string name="playlist_download_size_estimate">Anslået størrelse · %1$s</string>
+    <string name="playlist_download_size_unavailable">Størrelse ikke tilgængelig</string>
+    <string name="playlist_download_choose">Vælg en mappe</string>
+    <string name="downloads_playlist_already_saved">Denne titel er allerede under Downloads.</string>
+</resources>

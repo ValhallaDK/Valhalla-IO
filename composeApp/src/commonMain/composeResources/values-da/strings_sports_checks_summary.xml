@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="sports_channel_best">BEDSTE</string>
+    <string name="sports_checks_all_working">Alle %1$d virker</string>
+    <string name="sports_checks_some_working">%1$d virker</string>
+    <string name="sports_checks_of_working">%1$d af %2$d virker</string>
+    <string name="sports_checks_checking">Tjekker kanaler…</string>
+    <string name="sports_checks_recheck">Tjek igen</string>
+    <string name="sports_checks_not_checked">%1$d ikke tjekket</string>
+    <string name="sports_checks_just_now">tjekket lige nu</string>
+    <string name="sports_checks_hours_ago">tjekket for %1$d t siden</string>
+</resources>

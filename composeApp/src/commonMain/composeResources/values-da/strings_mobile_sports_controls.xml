@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_sports_show_scores">Vis resultater</string>
+    <string name="livetv_channel_order_settings">Sortér kanaler</string>
+    <string name="livetv_backup_order_groups_search">Søg grupper</string>
+    <string name="livetv_sports_add_pane">Tilføj rude</string>
+    <string name="livetv_sports_no_live_games_title">Ingen livekampe tilgængelige</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="other">+%1$d streams</item>
+    </plurals>
+</resources>

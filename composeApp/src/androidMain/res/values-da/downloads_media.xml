@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="nt_download_waiting">&quot;Denne video venter allerede under Downloads.&quot;</string>
+    <string name="nt_download_queued">&quot;Føjet til Downloads&quot;</string>
+    <string name="dl_waiting_wifi">&quot;Venter på Wi-Fi&quot;</string>
+    <string name="dl_videos">&quot;NuTube-videoer&quot;</string>
+    <string name="dl_videos_desc">&quot;Samme som Film og serier, medmindre du vælger en mappe&quot;</string>
+    <string name="dl_same_as_movies">&quot;Samme som film&quot;</string>
+    <string name="dl_pick_folder">&quot;Vælg en mappe…&quot;</string>
+    <string name="dl_with_downloads">&quot;Sammen med dine øvrige downloads&quot;</string>
+    <string name="dl_inside_app">&quot;Inde i appen&quot;</string>
+    <string name="dl_video_quality">&quot;NuTube-videokvalitet&quot;</string>
+    <string name="dl_ask">&quot;Spørg hver gang&quot;</string>
+    <string name="dl_wifi">&quot;Kun via Wi-Fi&quot;</string>
+    <string name="dl_wifi_desc">&quot;Venter på Wi-Fi og fortsætter derefter&quot;</string>
+    <string name="dl_keep">&quot;Fortsæt, når appen er lukket&quot;</string>
+    <string name="dl_music">&quot;Musik&quot;</string>
+    <string name="dl_music_desc">&quot;Vises også i andre musikapps&quot;</string>
+    <string name="dl_song_quality">&quot;Sangkvalitet&quot;</string>
+    <string name="dl_song_quality_desc">&quot;Højere kvalitet bruger mere plads&quot;</string>
+    <string name="dl_drive">&quot;Google Drev&quot;</string>
+    <string name="dl_drive_desc">&quot;Sikkerhedskopiér dine downloadede sange&quot;</string>
+    <string name="dl_move_to">&quot;Flyt til…&quot;</string>
+    <string name="dl_remove_body">&quot;Videofilen slettes fra denne telefon.&quot;</string>
+</resources>

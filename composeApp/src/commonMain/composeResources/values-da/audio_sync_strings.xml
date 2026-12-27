@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="audio_sync_model_download">Download</string>
+    <string name="audio_sync_model_delete">Slet</string>
+    <string name="audio_sync_sampling_off">Fra</string>
+</resources>

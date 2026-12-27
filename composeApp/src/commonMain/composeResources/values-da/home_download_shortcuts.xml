@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="home_download_movie">Download film</string>
+    <string name="home_download_episodes">Download afsnit</string>
+    <string name="home_download_episode">Download afsnit</string>
+</resources>

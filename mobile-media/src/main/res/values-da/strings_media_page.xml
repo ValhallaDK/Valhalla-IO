@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="media_saved">&quot;Gemt&quot;</string>
+    <string name="media_on_this_phone">&quot;På denne telefon&quot;</string>
+    <string name="media_account">&quot;Konto&quot;</string>
+    <string name="media_settings">&quot;Indstillinger&quot;</string>
+    <string name="media_queue">&quot;Kø&quot;</string>
+    <string name="media_downloads">&quot;Downloads&quot;</string>
+    <string name="media_back">&quot;Tilbage&quot;</string>
+    <string name="media_search">&quot;Søg&quot;</string>
+    <string name="media_play">&quot;Afspil&quot;</string>
+    <string name="media_pause">&quot;Pause&quot;</string>
+    <string name="media_next">&quot;Næste&quot;</string>
+</resources>

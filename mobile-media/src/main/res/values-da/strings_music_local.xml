@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="music_dl_all">&quot;Download alle&quot;</string>
+    <string name="music_dl_rest">&quot;Download resten&quot;</string>
+    <string name="music_dl_collection_error">&quot;Kunne ikke sætte alle numre i kø. Prøv igen.&quot;</string>
+    <string name="music_dl_downloaded">&quot;Downloadet&quot;</string>
+    <string name="music_dl_waiting">&quot;VENTER&quot;</string>
+    <string name="music_dl_paused">&quot;Sat på pause&quot;</string>
+    <string name="music_dl_failed">&quot;Ikke færdig&quot;</string>
+    <string name="music_dl_pause">&quot;Pause&quot;</string>
+    <string name="music_dl_resume">&quot;Genoptag&quot;</string>
+    <string name="music_dl_cancel">&quot;Annuller&quot;</string>
+    <string name="music_dl_try_again">&quot;Prøv igen&quot;</string>
+    <string name="music_dl_remove">&quot;Fjern&quot;</string>
+    <string name="music_dl_remove_download">&quot;Fjern download?&quot;</string>
+    <string name="music_dl_cancel_download">&quot;Annuller download?&quot;</string>
+    <string name="music_dl_download">&quot;Download&quot;</string>
+    <string name="music_dl_play">&quot;Afspil&quot;</string>
+    <string name="music_dl_play_all">&quot;Afspil alle&quot;</string>
+    <string name="music_dl_shuffle">&quot;Bland&quot;</string>
+    <string name="music_dl_add_queue">&quot;Tilføj til kø&quot;</string>
+    <string name="music_dl_options">&quot;Downloadindstillinger&quot;</string>
+    <string name="music_dl_move_to">&quot;Flyt til…&quot;</string>
+    <string name="music_dl_moving">&quot;Flytter filer…&quot;</string>
+    <string name="music_dl_save_songs_to">&quot;Gem sange i&quot;</string>
+    <string name="music_dl_folder_music">&quot;Telefonens musikmappe&quot;</string>
+    <string name="music_dl_folder_music_short">&quot;Musik › Valhall IO&quot;</string>
+    <string name="music_dl_folder_downloads">&quot;Sammen med dine øvrige downloads&quot;</string>
+    <string name="music_dl_folder_downloads_sub">&quot;Mappen, som film og serier downloades til&quot;</string>
+    <string name="music_dl_folder_pick">&quot;Vælg en mappe&quot;</string>
+    <string name="music_dl_folder_pick_sub">&quot;En valgfri mappe på telefonen eller et SD-kort&quot;</string>
+    <string name="music_dl_pause_all">&quot;Sæt alle downloads på pause&quot;</string>
+    <string name="music_dl_resume_all">&quot;Genoptag downloads&quot;</string>
+    <string name="music_dl_share">&quot;Del på dit netværk&quot;</string>
+    <string name="music_dl_share_sub">&quot;Andre enheder på dit Wi-Fi kan afspille dem&quot;</string>
+    <string name="music_dl_share_stop">&quot;Stop deling&quot;</string>
+    <string name="music_dl_drive">&quot;Upload til Google Drev&quot;</string>
+    <string name="music_dl_drive_sub">&quot;Kopierer dine sange til Drev&quot;</string>
+    <string name="music_dl_remove_all">&quot;Fjern alle downloads&quot;</string>
+    <string name="music_dl_remove_all_q">&quot;Fjern alle downloads?&quot;</string>
+    <string name="music_local_on_phone">&quot;På denne telefon&quot;</string>
+    <string name="music_local_phone_music">&quot;Musik på telefonen&quot;</string>
+    <string name="music_local_phone_sub">&quot;Andre sange på telefonen&quot;</string>
+    <string name="music_local_navidrome_sub">&quot;Din musikserver&quot;</string>
+    <string name="music_local_webdav_sub">&quot;Netværksmappe&quot;</string>
+    <string name="music_local_queues">&quot;Gemte afspilningskøer&quot;</string>
+    <string name="music_local_queues_sub">&quot;Køer, du har gemt&quot;</string>
+    <string name="music_local_permission">&quot;Tillad adgang til musik på denne telefon&quot;</string>
+    <string name="music_local_phone_empty">&quot;Ingen andre sange fundet på telefonen.&quot;</string>
+</resources>

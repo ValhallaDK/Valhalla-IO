@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danish localization; matching translations adapted from NuvioPlusIPTV (GPL-3.0). -->
+    <string name="livetv_subtitle_appearance">Undertekster til live-tv</string>
+    <string name="livetv_subtitle_size">Undertekststørrelse</string>
+    <string name="livetv_subtitle_position">Undertekstposition</string>
+    <string name="livetv_subtitle_position_description">Hæv eller sænk underteksterne i live-tv</string>
+    <string name="livetv_subtitle_player_default">Afspillerens standard</string>
+    <string name="livetv_captions_by_default">Slå undertekster for hørehæmmede til automatisk</string>
+</resources>
