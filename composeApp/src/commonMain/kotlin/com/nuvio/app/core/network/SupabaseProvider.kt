@@ -35,7 +35,7 @@ object SupabaseProvider {
     @OptIn(SupabaseInternal::class)
     private fun createClient(): SupabaseClient {
         val configuration = ServerConfigurationRepository.active.value
-        val userAgent = "ValhallIO/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}"
+        val userAgent = "ValhallaIO/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}"
         lateinit var client: SupabaseClient
         client = createSupabaseClient(
             supabaseUrl = configuration.backendUrl,

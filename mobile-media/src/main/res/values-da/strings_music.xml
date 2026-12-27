@@ -19,7 +19,7 @@
     <string name="music_share_start_failed">&quot;Kunne ikke starte deling.&quot;</string>
     <string name="music_share_read_failed">&quot;Kunne ikke læse filen.&quot;</string>
     <string name="music_share_this_device">&quot;Denne enhed&quot;</string>
-    <string name="music_share_page_title">&quot;Valhall IO Musik&quot;</string>
+    <string name="music_share_page_title">&quot;Valhalla IO Musik&quot;</string>
     <string name="music_share_download_all">&quot;Download alle (.zip)&quot;</string>
     <string name="music_share_search_hint">&quot;Søg efter titel, kunstner eller album&quot;</string>
     <string name="music_share_no_match">&quot;Ingen numre matcher søgningen.&quot;</string>
@@ -48,7 +48,7 @@
     <string name="music_party_notification_title">&quot;Lyttefesten er live&quot;</string>
     <string name="music_party_notification_text">&quot;Gæster kan tilføje sange fra festsiden.&quot;</string>
     <string name="music_playback_channel_name">&quot;Musikafspilning&quot;</string>
-    <string name="music_playback_channel_description">&quot;Betjening af musikafspilning i Valhall IO&quot;</string>
+    <string name="music_playback_channel_description">&quot;Betjening af musikafspilning i Valhalla IO&quot;</string>
     <string name="music_downloads_channel_name">&quot;Musikdownloads&quot;</string>
     <string name="music_party_channel_name">&quot;Lyttefest&quot;</string>
 </resources>

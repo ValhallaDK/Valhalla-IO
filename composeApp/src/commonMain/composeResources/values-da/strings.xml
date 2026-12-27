@@ -47,7 +47,7 @@
     <string name="addons_delete_confirm_title">Slet tilføjelse?</string>
     <string name="addons_appstore_add_description">Få adgang til dit bibliotek med dine tilføjelser.</string>
     <string name="addons_appstore_empty_subtitle">Tilføj en tilføjelse for at begynde at opbygge dit bibliotek.</string>
-    <string name="addons_appstore_empty_title">Gør Valhall IO til din egen.</string>
+    <string name="addons_appstore_empty_title">Gør Valhalla IO til din egen.</string>
     <string name="addons_appstore_input_placeholder">Tilføjelsens URL</string>
     <string name="addons_appstore_install_button">Tilføj tilføjelse</string>
     <string name="store_empty_unavailable_title">Intet her endnu</string>
@@ -504,7 +504,7 @@
     <string name="settings_appearance_amoled_description">Brug helt sorte baggrunde på OLED-skærme.</string>
     <string name="settings_appearance_app_icon">Appikon</string>
     <string name="settings_appearance_app_icon_arctic_blue">Arktisk blå</string>
-    <string name="settings_appearance_app_icon_android_confirmation_message">Skift til %1$s lukker Valhall IO. Tryk på OK for at fortsætte.</string>
+    <string name="settings_appearance_app_icon_android_confirmation_message">Skift til %1$s lukker Valhalla IO. Tryk på OK for at fortsætte.</string>
     <string name="settings_appearance_app_icon_android_confirmation_title">Skift appikon?</string>
     <string name="settings_appearance_app_icon_change_failed">Ikonet kunne ikke ændres. Prøv igen.</string>
     <string name="settings_appearance_app_icon_copper">Kobber</string>
@@ -1280,7 +1280,7 @@
     <string name="updates_download_failed">Download mislykkedes</string>
     <string name="updates_message_downloading">Downloader opdatering</string>
     <string name="addon_invalid_url">Indtast en gyldig addon-URL</string>
-    <string name="app_brand_name">Valhall IO</string>
+    <string name="app_brand_name">Valhalla IO</string>
     <string name="auth_notice_signed_out">Du er blevet logget ud af Nuvio. Log venligst ind igen.</string>
     <string name="continue_watching_up_next">Næste</string>
     <string name="details_comments_load_failed">Kunne ikke indlæse kommentarer</string>

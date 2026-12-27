@@ -1,4 +1,4 @@
-name: Valhall IO Android CI
+name: Valhalla IO Android CI
 
 on:
   workflow_dispatch:
@@ -49,7 +49,7 @@ jobs:
         run: python3 vpn-android/ci/package-openvpn2-sources.py --output out/openvpn2-corresponding-source.tar.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: Valhall-IO-debug
+          name: Valhalla-IO-debug
           path: |
             androidApp/build/outputs/apk/full/debug/*.apk
             out/openvpn2-corresponding-source.tar.gz

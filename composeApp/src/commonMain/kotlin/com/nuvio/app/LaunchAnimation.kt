@@ -28,7 +28,7 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
     }
     Image(
         painter = painterResource(Res.drawable.launch_symbol),
-        contentDescription = "Valhall IO",
+        contentDescription = "Valhalla IO",
         modifier = Modifier.size(220.dp),
     )
 }
