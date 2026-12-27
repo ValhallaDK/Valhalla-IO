@@ -94,9 +94,7 @@ private fun LoadingContent(playIntro: Boolean, onIntroFinished: () -> Unit) {
         ),
         contentAlignment = Alignment.Center,
     ) {
-        // Live TV fork: on a cold start Nuvio's intro plays and stays on its last frame, with the
-        // loading spinner under it, until the app is ready (no second "Nuvio + IPTV" screen after it).
-        // Without the intro, "Nuvio + IPTV" in the theme's colours and what the app does.
+        // The approved Valhalla emblem remains visible while startup completes.
         if (initialLaunch) {
             LaunchAnimation(onFinished = onIntroFinished)
             AnimatedVisibility(
@@ -115,7 +113,7 @@ private fun LoadingContent(playIntro: Boolean, onIntroFinished: () -> Unit) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 AppBrandWordmark(
                     icon = launchWordmarkIcon,
-                    contentDescription = "Nuvio + IPTV",
+                    contentDescription = "ValhallaTV Mobile",
                     iptv = true,
                     modifier = Modifier.height(44.dp),
                 )

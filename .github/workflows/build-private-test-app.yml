@@ -27,6 +27,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'homelessbrian/NuvioPlusIPTV-Mobile'
     uses: homelessbrian/NuvioPlusIPTV-Mobile/.github/workflows/test-app-steps.yml@dev
     with:
       branch: ${{ inputs.branch }}

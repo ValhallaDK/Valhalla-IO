@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   build:
+    if: github.repository == 'homelessbrian/NuvioPlusIPTV-Mobile'
     uses: homelessbrian/NuvioPlusIPTV-Mobile/.github/workflows/release-to-users.yml@dev
     with:
       beta: true

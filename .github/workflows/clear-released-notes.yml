@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   clear:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.repository == 'homelessbrian/NuvioPlusIPTV-Mobile' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Clear released lines from TEST_NOTES.md on dev

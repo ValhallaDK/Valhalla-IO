@@ -75,7 +75,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nuvio.livetv.mobile"
+        applicationId = "dk.valhallatv.mobile"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = releaseAppVersionCode
@@ -201,19 +201,19 @@ apply(from = rootProject.file("native/dvr/android.gradle.kts"))
 androidComponents {
     if (isTestBuild) {
         onVariants(selector().withBuildType("release")) { variant ->
-            variant.applicationId.set("com.nuvio.livetv.mobile.test")
+            variant.applicationId.set("dk.valhallatv.mobile.test")
         }
     }
     onVariants(selector().withBuildType("debug")) { variant ->
-        variant.applicationId.set("com.nuvio.livetv.mobile.debug")
+        variant.applicationId.set("dk.valhallatv.mobile.debug")
     }
     onVariants(selector().withBuildType("benchmark")) { variant ->
-        variant.applicationId.set("com.nuviodebug.com")
+        variant.applicationId.set("dk.valhallatv.mobile.benchmark")
     }
     onVariants { variant ->
         val buildType = variant.buildType.orEmpty()
         if (buildType.startsWith("nonMinified") || buildType.startsWith("benchmark") && buildType != "benchmark") {
-            variant.applicationId.set("com.nuviodebug.com")
+            variant.applicationId.set("dk.valhallatv.mobile.benchmark")
             variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
         }
     }

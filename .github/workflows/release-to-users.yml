@@ -30,6 +30,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'homelessbrian/NuvioPlusIPTV-Mobile'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
