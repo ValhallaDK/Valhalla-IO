@@ -113,7 +113,7 @@ private fun LoadingContent(playIntro: Boolean, onIntroFinished: () -> Unit) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 AppBrandWordmark(
                     icon = launchWordmarkIcon,
-                    contentDescription = "ValhallaTV Mobile",
+                    contentDescription = "Valhall IO",
                     iptv = true,
                     modifier = Modifier.height(44.dp),
                 )

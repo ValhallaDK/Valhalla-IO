@@ -1,13 +1,20 @@
 <div align="center">
 
-# Nuvio + IPTV Mobile
+# Valhall IO
+
+**Independent Android fork of [Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile), with Valhalla branding.**
+
+[Valhall IO Android builds](https://github.com/ValhallaDK/ValhallaTV-Mobile/actions/workflows/valhalla-android.yml) · [Fork build and account notes](docs/VALHALLA_MOBILE.md)
+
+The original upstream features and project credits are documented below. Valhall IO builds and services are tested separately.
+
 
 ### Live TV, Sports, On Demand, Music and videos, all in one app for your phone
 
 **Everything in Nuvio Mobile, plus everything IPTV.** A Live TV guide, a Sports hub that finds every game on your own channels, Multiview, catch-up, recordings, your provider's movies and series, NuTube for YouTube, a full Music player, downloads and a built-in VPN. For Android phones and tablets, sharing one setup with the [TV app](https://github.com/homelessbrian/NuvioPlusIPTV).
 
-[![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV-Mobile?label=stable&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/homelessbrian/NuvioPlusIPTV-Mobile/total?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)
+[![Upstream latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV-Mobile?label=stable&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases/latest)
+[![Upstream downloads](https://img.shields.io/github/downloads/homelessbrian/NuvioPlusIPTV-Mobile/total?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Based on Nuvio Mobile](https://img.shields.io/badge/based%20on-NuvioMedia%2FNuvioMobile-8A2BE2?style=for-the-badge)](https://github.com/NuvioMedia/NuvioMobile)
 [![Discord](https://img.shields.io/badge/chat-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/QjrhNt3pK5)
