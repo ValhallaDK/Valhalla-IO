@@ -402,13 +402,25 @@ fun runtimeConfigBoolean(key: String, default: Boolean): Boolean =
         else -> default
     }
 
+// Official public client configuration for third-party integrations:
+// https://nuvio.tv/docs/server-api
+// This is a publishable API key, not a service-role or private app key.
+val configuredNuvioUrl = runtimeConfigValue("NUVIO_SUPABASE_URL")
+val configuredNuvioKey = runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY")
+require(configuredNuvioUrl.isBlank() == configuredNuvioKey.isBlank()) {
+    "Provide both NUVIO_SUPABASE_URL and NUVIO_SUPABASE_ANON_KEY, or neither to use the official public configuration."
+}
+val defaultNuvioUrl = "https://api.nuvio.tv"
+val defaultNuvioPublishableKey = "sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"
+
 val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generateRuntimeConfigs") {
     outputDir.set(generatedRuntimeConfigDir)
-    localPropertiesFile.set(rootProject.layout.projectDirectory.file("local.properties"))
+    val localProperties = rootProject.layout.projectDirectory.file("local.properties")
+    if (localProperties.asFile.exists()) localPropertiesFile.set(localProperties)
     appVersionName.set(releaseAppVersionName)
     appVersionCode.set(releaseAppVersionCode)
-    supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL"))
-    supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY"))
+    supabaseUrl.set(configuredNuvioUrl.ifBlank { defaultNuvioUrl })
+    supabaseAnonKey.set(configuredNuvioKey.ifBlank { defaultNuvioPublishableKey })
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
     sentryDsn.set(runtimeConfigValue("SENTRY_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))

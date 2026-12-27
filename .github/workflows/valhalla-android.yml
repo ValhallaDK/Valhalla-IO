@@ -39,9 +39,8 @@ jobs:
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
-          if [ -z "$NUVIO_SUPABASE_URL" ] || [ -z "$NUVIO_SUPABASE_ANON_KEY" ]; then
-            echo "::warning::No authorized Nuvio backend configuration supplied; account login cannot be tested with this APK."
-          fi
+          # A blank URL/key pair selects the documented public Nuvio API configuration.
+          # Private IPTV services remain disabled unless their own authorized configuration is supplied.
           chmod +x gradlew
           sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' gradle.properties
           echo 'org.gradle.workers.max=3' >> gradle.properties
