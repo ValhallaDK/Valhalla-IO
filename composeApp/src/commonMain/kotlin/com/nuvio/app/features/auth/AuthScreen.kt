@@ -191,6 +191,7 @@ fun AuthScreen(
     val authError by AuthRepository.error.collectAsStateWithLifecycle()
     val deviceLinkAuthState by DeviceLinkAuthRepository.state.collectAsStateWithLifecycle()
     val serverConnectionState by ServerConnectionController.state.collectAsStateWithLifecycle()
+    val television = DeviceLinkQrPlatform.isTelevision()
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     var isSignUp by rememberSaveable { mutableStateOf(false) }
@@ -202,6 +203,23 @@ fun AuthScreen(
     var passwordFieldBounds by remember { mutableStateOf<Rect?>(null) }
     var showServerSheet by rememberSaveable { mutableStateOf(false) }
     var showOfficialServerDialog by rememberSaveable { mutableStateOf(false) }
+    // A television starts with the remote-friendly QR screen. On phones the same
+    // QR screen is available from the link-sign-in button, without replacing email login.
+    var showQrLogin by rememberSaveable { mutableStateOf(television) }
+    val qrLoginActive = DeviceLinkQrPlatform.supported && showQrLogin && !isSignUp &&
+        serverConnectionState.activeServer.capabilities.tvLogin
+
+    fun useEmailLogin() {
+        DeviceLinkAuthRepository.cancel()
+        showQrLogin = false
+    }
+
+    fun continueWithoutAccount() {
+        focusManager.clearFocus(force = true)
+        DeviceLinkAuthRepository.cancel()
+        showQrLogin = false
+        AuthRepository.signInAnonymously()
+    }
 
     fun submitAuth() {
         if (email.isBlank() || password.length < 6 || isLoading) return
@@ -225,17 +243,21 @@ fun AuthScreen(
         if (isLoading) return
         focusManager.clearFocus(force = true)
         AuthRepository.clearError()
-        DeviceLinkAuthRepository.start()
+        if (DeviceLinkQrPlatform.supported) showQrLogin = true
+        else DeviceLinkAuthRepository.start()
     }
 
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    LaunchedEffect(serverConnectionState.activeServer.backendUrl) {
+    LaunchedEffect(serverConnectionState.activeServer.backendUrl, qrLoginActive) {
         DeviceLinkAuthRepository.cancel()
         if (!serverConnectionState.activeServer.isCustom) {
             showOfficialServerDialog = false
         }
+        if (qrLoginActive) DeviceLinkAuthRepository.start()
     }
+
+    com.nuvio.app.core.ui.PlatformBackHandler(enabled = qrLoginActive) { useEmailLogin() }
 
     DisposableEffect(Unit) {
         onDispose(DeviceLinkAuthRepository::cancel)
@@ -271,7 +293,15 @@ fun AuthScreen(
                     .fillMaxSize()
                     .authGradientBackground(largeScreen = largeScreen),
             ) {
-                if (largeScreen) {
+                if (qrLoginActive) {
+                    DeviceLinkQrScreen(
+                        state = deviceLinkAuthState,
+                        television = television,
+                        onStart = DeviceLinkAuthRepository::start,
+                        onUseEmail = ::useEmailLogin,
+                        onContinueWithoutAccount = ::continueWithoutAccount,
+                    )
+                } else if (largeScreen) {
                     val largeScale = largeAuthScale(screenWidth)
                     val formPaneWidth = (screenWidth * 0.30f).coerceIn(460.dp * largeScale, 720.dp * largeScale)
                     val brandHorizontalPadding = (screenWidth * 0.055f).coerceIn(56.dp * largeScale, 128.dp * largeScale)

@@ -621,6 +621,8 @@ kotlin {
                 // Bounded-time matching for the user-written rules of Usenet sorting profiles.
                 implementation("com.google.re2j:re2j:1.8")
                 implementation("com.google.code.gson:gson:2.11.0")
+                // Encode the server-issued verification URL locally for device sign-in.
+                implementation("com.google.zxing:core:3.5.3")
                 // libass - atlas-based subtitle rendering (from NuvioMedia/nuvio-libass)
                 implementation(files("libs/nuvio-libass-release.aar"))
                 implementation(libs.ktor.client.okhttp)

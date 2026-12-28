@@ -1,0 +1,8 @@
+<resources>
+    <string name="valhalla_auth_qr_sign_in">Log ind med QR-kode</string>
+    <string name="valhalla_auth_qr_instructions">Scan QR-koden med kameraet på din telefon, og godkend login med din Nuvio-konto.</string>
+    <string name="valhalla_auth_qr_manual">Eller åbn %1$s på din telefon, og indtast denne kode:</string>
+    <string name="valhalla_auth_qr_email">Brug e-mail og adgangskode</string>
+    <string name="valhalla_auth_qr_open">Åbn loginlinket på denne enhed</string>
+    <string name="valhalla_auth_qr_unavailable">QR-koden kunne ikke vises. Brug linket og koden nedenfor i stedet.</string>
+</resources>

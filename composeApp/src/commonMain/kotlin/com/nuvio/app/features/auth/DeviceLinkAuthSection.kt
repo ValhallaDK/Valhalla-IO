@@ -39,6 +39,7 @@ import nuvio.composeapp.generated.resources.compose_auth_link_sign_in
 import nuvio.composeapp.generated.resources.compose_auth_link_signing_in
 import nuvio.composeapp.generated.resources.compose_auth_link_try_again
 import nuvio.composeapp.generated.resources.compose_auth_link_waiting
+import nuvio.composeapp.generated.resources.valhalla_auth_qr_sign_in
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -56,7 +57,7 @@ internal fun DeviceLinkAuthSection(
     when (state) {
         DeviceLinkAuthState.Idle -> {
             AuthSecondaryButton(
-                text = stringResource(Res.string.compose_auth_link_sign_in),
+                text = stringResource(if (DeviceLinkQrPlatform.supported) Res.string.valhalla_auth_qr_sign_in else Res.string.compose_auth_link_sign_in),
                 enabled = enabled,
                 height = height,
                 scale = scale,

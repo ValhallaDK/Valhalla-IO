@@ -1,0 +1,8 @@
+<resources>
+    <string name="valhalla_auth_qr_sign_in">Sign in with QR code</string>
+    <string name="valhalla_auth_qr_instructions">Scan the QR code using your phone camera and approve the sign-in with your Nuvio account.</string>
+    <string name="valhalla_auth_qr_manual">Or open %1$s on your phone and enter this code:</string>
+    <string name="valhalla_auth_qr_email">Use email and password</string>
+    <string name="valhalla_auth_qr_open">Open the sign-in link on this device</string>
+    <string name="valhalla_auth_qr_unavailable">The QR code could not be displayed. Use the link and code below instead.</string>
+</resources>
