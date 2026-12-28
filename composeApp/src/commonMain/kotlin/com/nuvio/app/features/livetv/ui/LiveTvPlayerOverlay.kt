@@ -2,7 +2,6 @@ package com.nuvio.app.features.livetv.ui
 
 import androidx.compose.foundation.layout.widthIn
 import com.nuvio.app.features.livetv.sports.GameState
-import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.TeamInfo
 import com.nuvio.app.features.livetv.sports.SportsCatalog
@@ -12,10 +11,8 @@ import nuvio.composeapp.generated.resources.livetv_goal_title
 import nuvio.composeapp.generated.resources.livetv_score_title
 import nuvio.composeapp.generated.resources.livetv_goal_table_place
 import nuvio.composeapp.generated.resources.livetv_goal_tap
-import com.nuvio.app.features.livetv.model.BackupOrder
 import com.nuvio.app.features.livetv.model.panelShortcuts
 import com.nuvio.app.features.livetv.model.openingShortcut
-import com.nuvio.app.features.livetv.model.BackupSection
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,7 +57,6 @@ import androidx.compose.material.icons.filled.CalendarViewDay
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Scoreboard
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -96,11 +92,8 @@ import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
-import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.livetv.parental.ParentalControls
-import com.nuvio.app.features.livetv.sports.SportsAddonSource
 import com.nuvio.app.features.livetv.sports.SportsRepository
-import com.nuvio.app.features.livetv.sports.SportsWatchRules
 import com.nuvio.app.features.livetv.ui.sports.MobileSportsMatchCenter
 import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.Res
@@ -109,14 +102,7 @@ import nuvio.composeapp.generated.resources.livetv_player_channels
 import nuvio.composeapp.generated.resources.livetv_guide
 import nuvio.composeapp.generated.resources.livetv_player_guide
 import org.jetbrains.compose.resources.stringResource
-import nuvio.composeapp.generated.resources.livetv_ui_addon_stream
-import nuvio.composeapp.generated.resources.livetv_ui_also_showing
-import nuvio.composeapp.generated.resources.livetv_ui_backups
 import nuvio.composeapp.generated.resources.livetv_ui_multiview
-import nuvio.composeapp.generated.resources.livetv_backups_addon_tag
-import nuvio.composeapp.generated.resources.livetv_backups_quality_other
-import nuvio.composeapp.generated.resources.livetv_backups_same_channel
-import nuvio.composeapp.generated.resources.livetv_ui_this_game
 import nuvio.composeapp.generated.resources.livetv_sports_match_center
 import nuvio.composeapp.generated.resources.livetv_player_go_live
 import nuvio.composeapp.generated.resources.livetv_player_buffer_starting
@@ -127,7 +113,7 @@ private val MiniHourWidth = 200.dp
 private val MiniRowHeight = 52.dp
 private val MiniChannelWidth = 72.dp
 
-private enum class OverlayPanel { CHANNELS, BACKUPS, MATCH_CENTER }
+private enum class OverlayPanel { CHANNELS, MATCH_CENTER }
 
 /**
  * Over a playing Live TV channel: a Channels button (with the player's controls) that opens a
@@ -196,68 +182,39 @@ internal fun LiveTvPlayerOverlay(
     }
     fun nowTitle(c: LiveChannel): String? = nearby[c.key]
 
-    // Backups: other channels showing the game on now (yours, then your sports addons' streams),
-    // then the same channel from your other playlists.
-    val displayChannels by LiveTvRepository.displayChannels.collectAsStateWithLifecycle()
+    // The match centre only needs the game identity; the manual Backups panel is not shown in Valhalla IO.
+    // Keep playback's automatic fallback policy independent from these controls.
     val sportsMatches by SportsRepository.matches.collectAsStateWithLifecycle()
     val sportsSettings by SportsRepository.settings.collectAsStateWithLifecycle()
-    val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val liveSettings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
-    val addons by AddonRepository.uiState.collectAsStateWithLifecycle()
-    val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
-    val backups = remember(currentKey, displayChannels, sportsMatches, sportsSettings, user, liveSettings, addons, unlocked, now / 60_000) {
-        val key = currentKey ?: return@remember PlayerBackups.NONE
-        val rules = SportsWatchRules(user, liveSettings, sportsSettings,
-            addons.addons.filter { it.isActive }.mapTo(HashSet()) { "addon:${it.manifestUrl.hashCode().toUInt().toString(16)}:" }, unlocked)
-        val game = runCatching { SportsRepository.liveGameOn(key) }.getOrNull()
-        val gameRows = game?.channels.orEmpty().asSequence()
-            .filter { it.channel.key != key }
-            .mapNotNull { m ->
-                if (m.channel.sourceId == SportsAddonSource.SOURCE_ID) m.channel.takeIf(rules::permitsAddon)?.let { it to m.how }
-                else displayChannels.firstOrNull { it.key == m.channel.key }?.takeIf(rules::permits)?.let { it to null }
-            }
-            .distinctBy { it.first.key }.toList()
-        val playing = displayChannels.firstOrNull { it.key == key }
-        val taken = gameRows.mapTo(HashSet()) { it.first.key }
-        val copies = playing?.let { LiveTvPlayback.copiesOf(it) }.orEmpty()
-            .filter { it.key !in taken && !lockedAway(it, user, liveSettings, unlocked) }
-        PlayerBackups(game?.event?.id, game?.event?.title, gameRows, copies)
+    val sportsEvents by SportsRepository.events.collectAsStateWithLifecycle()
+    val watchedPick by SportsLive.picked.collectAsStateWithLifecycle()
+    val watchedEventId = remember(currentKey, sportsMatches, sportsEvents, sportsSettings, watchedPick, now / 60_000) {
+        currentKey?.let { key -> runCatching { SportsRepository.liveGameOn(key)?.event?.id }.getOrNull() }
     }
     val matchCenterOpen = panelOpen && panel == OverlayPanel.MATCH_CENTER
-    val matchId = backups.eventId?.takeIf { matchCenterEnabled && sportsSettings.showInSidebar }
+    val matchId = watchedEventId?.takeIf { matchCenterEnabled && sportsSettings.showInSidebar }
     LaunchedEffect(matchCenterOpen, matchCenterEnabled, currentKey, matchId, sportsSettings.showInSidebar) {
         if (matchCenterOpen && (!matchCenterEnabled || !sportsSettings.showInSidebar || openedMatchChannel != currentKey ||
                 (matchId != null && matchId != openedMatchId))) {
             panelOpen = false
         }
     }
-    // Under headings (by playlist / add-on, or by quality) in the order chosen in Settings ›
-    // Live TV › Watching › Channel Order; headings only when there are two or more.
-    val otherQuality = stringResource(Res.string.livetv_backups_quality_other)
-    val playlistNames = remember(playlists) { playlists.associate { it.id to it.name } }
-    val backupSections = remember(backups, liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, liveSettings.backupGroupOrder, playlistNames, otherQuality) {
-        val all = (backups.gameChannels.map { it.first } + backups.copies).distinctBy { it.key }
-        val sections = BackupOrder.organize(all, liveSettings, playlistNames) { q -> BackupOrder.qualityHeading(q, otherQuality) }
-        if (sections.size < 2) listOf(BackupSection("all", "", false, sections.firstOrNull()?.channels ?: all)) else sections
-    }
-    // While a game plays: ask your sports addons for its streams now and then (the repository
-    // limits how often), so they turn up in the list.
-    LaunchedEffect(backups.eventId, enabled) {
-        val id = backups.eventId ?: return@LaunchedEffect
+    // Keep sports stream discovery available to automatic failover, not a manual Backups panel.
+    LaunchedEffect(watchedEventId, enabled) {
+        val id = watchedEventId ?: return@LaunchedEffect
         if (!enabled) return@LaunchedEffect
         while (true) {
             SportsRepository.lookForLiveStreams(id)
             delay(60_000)
         }
     }
-
     // Goal pop-up: the game being watched scores (its score went up since we last saw it), with
     // the team's place in the live table when its league has one. Tap: the game panel.
-    val sportsEvents by SportsRepository.events.collectAsStateWithLifecycle()
-    val watchedGame = remember(backups.eventId, sportsEvents) { backups.eventId?.let { id -> sportsEvents.firstOrNull { it.id == id } } }
+    val watchedGame = remember(watchedEventId, sportsEvents) { watchedEventId?.let { id -> sportsEvents.firstOrNull { it.id == id } } }
     // No scoring alerts for the game in the player (alerts for other games still come).
-    DisposableEffect(backups.eventId) {
-        val id = backups.eventId
+    DisposableEffect(watchedEventId) {
+        val id = watchedEventId
         SportsLive.watching.value = id
         onDispose { if (SportsLive.watching.value == id) SportsLive.watching.value = null }
     }
@@ -382,13 +339,6 @@ internal fun LiveTvPlayerOverlay(
                         onPanelOpened()
                     }
                 }
-                if (!backups.isEmpty) {
-                    OverlayAction(Icons.Filled.SwapHoriz, stringResource(Res.string.livetv_ui_backups)) {
-                        panel = OverlayPanel.BACKUPS
-                        panelOpen = true
-                        onPanelOpened()
-                    }
-                }
                 if (onOpenMultiview != null) {
                     OverlayAction(Icons.Filled.GridView, stringResource(Res.string.livetv_ui_multiview)) {
                         onPanelOpened()
@@ -463,10 +413,6 @@ internal fun LiveTvPlayerOverlay(
                             active = matchCenterOpen && enabled && matchCenterEnabled,
                             onClose = { panelOpen = false },
                         )
-                    }
-                } else if (panel == OverlayPanel.BACKUPS) {
-                    BackupsPanel(backups, backupSections, currentKey, onClose = { panelOpen = false }) { c ->
-                        onSwitch(c, if (c.sourceId == SportsAddonSource.SOURCE_ID) backups.gameTitle else nowTitle(c))
                     }
                 } else {
                 // Keep all accessible groups available after the ordered shortcuts.
@@ -806,19 +752,6 @@ private fun MiniGuideRow(
     }
 }
 
-/** What the player's Backups list offers for the channel playing. */
-private data class PlayerBackups(
-    val eventId: String?,
-    val gameTitle: String?,
-    /** Other channels showing the game; the reason is the add-on's line (FromAddon) for add-on streams. */
-    val gameChannels: List<Pair<LiveChannel, MatchReason?>>,
-    /** The same channel from your other playlists. */
-    val copies: List<LiveChannel>,
-) {
-    val isEmpty: Boolean get() = gameChannels.isEmpty() && copies.isEmpty()
-    companion object { val NONE = PlayerBackups(null, null, emptyList(), emptyList()) }
-}
-
 /** Locked groups and adult channels stay out of the Backups list until unlocked, like everywhere else. */
 internal fun lockedAway(
     c: LiveChannel,
@@ -831,90 +764,3 @@ internal fun lockedAway(
         (live.lockAdultContent && (ParentalControls.isAdult(c.group) || ParentalControls.isAdult(c.name)))
 }
 
-@Composable
-private fun BackupsPanel(
-    backups: PlayerBackups,
-    sections: List<BackupSection>,
-    currentKey: String?,
-    onClose: () -> Unit,
-    onPick: (LiveChannel) -> Unit,
-) {
-    val tokens = MaterialTheme.nuvio
-    // Add-on streams' line ("Add-on stream · HighFly"), and the playing channel's own copies
-    // ("Same channel") when the game's other channels share the list.
-    val addonLines = remember(backups) { backups.gameChannels.filter { it.second != null }.mapTo(HashSet()) { it.first.key } }
-    val sameChannel = remember(backups) { if (backups.gameChannels.isEmpty()) emptySet() else backups.copies.mapTo(HashSet()) { it.key } }
-    val gameKeys = remember(backups) { backups.gameChannels.mapTo(HashSet()) { it.first.key } }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(start = NuvioTokens.Space.s14, end = NuvioTokens.Space.s8, bottom = NuvioTokens.Space.s6),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(Res.string.livetv_ui_backups), style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary,
-                fontWeight = FontWeight.SemiBold)
-            if (backups.gameChannels.isNotEmpty()) {
-                Text(stringResource(Res.string.livetv_ui_also_showing, backups.gameTitle ?: stringResource(Res.string.livetv_ui_this_game)),
-                    style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        Box(
-            modifier = Modifier.size(34.dp).clip(CircleShape).background(tokens.colors.surface).clickable(onClick = onClose),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.action_close), tint = tokens.colors.textPrimary, modifier = Modifier.size(NuvioTokens.Icon.sm))
-        }
-    }
-    val addonTag = stringResource(Res.string.livetv_backups_addon_tag)
-    val sameTag = stringResource(Res.string.livetv_backups_same_channel)
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = NuvioTokens.Space.s10, end = NuvioTokens.Space.s10, bottom = NuvioTokens.Space.s12),
-        verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-    ) {
-        for (section in sections) {
-            if (section.title.isNotBlank()) item(key = "h:" + section.key) {
-                val parts = listOfNotNull(section.title, section.channels.size.toString(), addonTag.takeIf { section.addon })
-                BackupsHeading(parts.joinToString(" · "))
-            }
-            items(section.channels, key = { section.key + "|" + it.key }) { c ->
-                val subtitle = when {
-                    c.key in addonLines -> stringResource(Res.string.livetv_ui_addon_stream, c.sourceName)
-                    c.key in gameKeys -> c.group
-                    else -> listOfNotNull(sameTag.takeIf { c.key in sameChannel }, c.sourceName, c.group)
-                        .filter { it.isNotBlank() }.distinct().joinToString(" · ")
-                }
-                BackupRow(c, subtitle = subtitle, playing = c.key == currentKey) { onPick(c) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackupsHeading(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.nuvio.colors.textMuted, fontWeight = FontWeight.SemiBold,
-        maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = NuvioTokens.Space.s4, top = NuvioTokens.Space.s8, bottom = NuvioTokens.Space.s2))
-}
-
-@Composable
-private fun BackupRow(channel: LiveChannel, subtitle: String, playing: Boolean, onClick: () -> Unit) {
-    val tokens = MaterialTheme.nuvio
-    val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(if (playing) tokens.colors.accent.copy(alpha = 0.22f) else tokens.colors.surface)
-            .border(if (playing) 1.5.dp else 0.dp, if (playing) tokens.colors.accent else Color.Transparent, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
-    ) {
-        ChannelLogo(channel, width = 52.dp, height = 36.dp)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
-            Text(channel.name, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}

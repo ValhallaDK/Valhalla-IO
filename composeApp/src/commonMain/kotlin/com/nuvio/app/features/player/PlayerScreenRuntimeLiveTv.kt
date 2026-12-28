@@ -278,13 +278,19 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
         onSwitch = { channel, nowTitle -> switchLiveChannel(channel, nowTitle) },
         onReturnToGuide = args.onReturnToLiveTvGuide?.let { returnToGuide ->
             {
+                // Use the current stream, not the original launch: channel zapping or
+                // automatic failover may have moved playback into a different category.
+                val channelKey = LiveTvPlayback.bufferChannel(activeSourceUrl)?.key
+                    ?: activeVideoId?.takeUnless {
+                        LiveTvPlayback.isRecording(activeSourceUrl) || LiveTvPlayback.isSportsClip(activeSourceUrl)
+                    }
                 // Release the live connection/buffer promptly before resuming the guide.
                 cancelLiveEndReconnect()
                 shouldPlay = false
                 playerController?.setMuted(true)
                 playerController?.discardLiveTimeshift()
                 playerController?.pause()
-                returnToGuide()
+                returnToGuide(channelKey)
             }
         },
         // Works for any live channel: Multiview opens with this channel in the first pane.

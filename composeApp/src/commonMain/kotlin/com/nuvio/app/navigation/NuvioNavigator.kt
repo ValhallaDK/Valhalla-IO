@@ -55,10 +55,21 @@ internal class NuvioNavigator(
         }
     }
 
-    /** Close the player and reuse an existing guide entry, retaining its SaveableState. */
-    fun returnToLiveTvGuide(expectedPlayer: PlayerRoute, guideTitle: String) {
+    /** Close playback. An explicit channel request opens its whole category in a fresh guide.
+     * Without a channel (or via ordinary Back), preserve the existing guide viewport.
+     */
+    fun returnToLiveTvGuide(expectedPlayer: PlayerRoute, guideTitle: String, channelKey: String? = null) {
         if (currentRoute !== expectedPlayer) return
         val previous = routes.dropLast(1)
+        if (!channelKey.isNullOrBlank()) {
+            val guide = LiveTvGuideRoute(guideTitle, channelKey, expectedPlayer.launchId)
+            if (previous.any { it is LiveTvGuideRoute }) {
+                navigate(guide) { popUpTo<LiveTvGuideRoute> { inclusive = true } }
+            } else {
+                navigate(guide) { popUpTo<PlayerRoute> { inclusive = true } }
+            }
+            return
+        }
         if (previous.lastOrNull() is LiveTvGuideRoute) {
             popBackStack(expectedPlayer)
             return

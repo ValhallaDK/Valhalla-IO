@@ -47,4 +47,33 @@ class ReturnToLiveTvGuideTest {
         NuvioNavigator(stack).returnToLiveTvGuide(old, "TV-guide")
         assertEquals(listOf<NavKey>(TabsRoute, current), stack.toList())
     }
+
+    @Test
+    fun explicitGuideButtonReplacesExistingGuideWithCurrentChannelRequest() {
+        val guide = LiveTvGuideRoute("TV-guide")
+        val player = PlayerRoute(56, "Original channel")
+        val stack = NavBackStack<NavKey>(TabsRoute, guide, player)
+        val navigator = NuvioNavigator(stack)
+        navigator.returnToLiveTvGuide(player, "TV-guide", "vip|tv3sport")
+        assertEquals(listOf<NavKey>(TabsRoute, LiveTvGuideRoute("TV-guide", "vip|tv3sport", 56)), stack.toList())
+        navigator.popBackStack()
+        assertEquals(listOf<NavKey>(TabsRoute), stack.toList())
+    }
+
+    @Test
+    fun explicitGuideButtonFromLiveChannelListReplacesPlayer() {
+        val player = PlayerRoute(57, "TV3 Sport")
+        val stack = NavBackStack<NavKey>(TabsRoute, player)
+        NuvioNavigator(stack).returnToLiveTvGuide(player, "TV-guide", "vip|tv3sport")
+        assertEquals(listOf<NavKey>(TabsRoute, LiveTvGuideRoute("TV-guide", "vip|tv3sport", 57)), stack.toList())
+    }
+
+    @Test
+    fun stalePlayerCannotRequestAnotherCategory() {
+        val old = PlayerRoute(58, "Old")
+        val current = PlayerRoute(59, "Current")
+        val stack = NavBackStack<NavKey>(TabsRoute, current)
+        NuvioNavigator(stack).returnToLiveTvGuide(old, "TV-guide", "old")
+        assertEquals(listOf<NavKey>(TabsRoute, current), stack.toList())
+    }
 }

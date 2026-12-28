@@ -123,10 +123,15 @@ internal fun rememberGuideChannelLanguages(
 }
 
 @Composable
-internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onDismiss: () -> Unit) {
+internal fun GuideFiltersDialog(
+    languagesByKey: Map<String, Set<String>>?,
+    onDismiss: () -> Unit,
+    initialSelection: GuideFilterSelection? = null,
+    onApplied: () -> Unit = {},
+) {
     val availableLanguages = remember(languagesByKey) { languagesByKey?.values?.flatten()?.toSet() }
     val selection by LiveTvGuideFilters.selection.collectAsStateWithLifecycle()
-    var draft by remember(selection) { mutableStateOf(selection) }
+    var draft by remember(selection, initialSelection) { mutableStateOf(initialSelection ?: selection) }
 
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_guide_filters)) {
         Column(
@@ -174,6 +179,7 @@ internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onDis
             DialogButton(text = stringResource(Res.string.action_clear), onClick = { draft = GuideFilterSelection() })
             DialogButton(text = stringResource(Res.string.action_done), onClick = {
                 LiveTvGuideFilters.apply(draft)
+                onApplied()
                 onDismiss()
             })
         }

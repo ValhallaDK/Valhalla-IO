@@ -175,7 +175,12 @@ data class CatalogRoute(
 ) : AppRoute
 
 @Serializable
-data class LiveTvGuideRoute(override val title: String = "") : AppRoute {
+data class LiveTvGuideRoute(
+    override val title: String = "",
+    // A one-shot category request from the explicit player TV-guide button.
+    val initialChannelKey: String? = null,
+    val returnFromLaunchId: Long? = null,
+) : AppRoute {
     override val preferredTabName: String
         get() = "LiveTv"
 }

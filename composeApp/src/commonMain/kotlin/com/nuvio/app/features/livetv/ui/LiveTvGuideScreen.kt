@@ -198,6 +198,7 @@ fun LiveTvGuideScreen(
     onPlayCatchup: (LiveChannel, EpgProgram) -> Unit = { _, _ -> },
     /** Find in Nuvio: the show's movie or series page ("movie"/"series", TMDB id, name). */
     onOpenTitle: ((type: String, tmdbId: Int, title: String) -> Unit)? = null,
+    initialChannelKey: String? = null,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         LiveTvGuideContent(
@@ -205,6 +206,7 @@ fun LiveTvGuideScreen(
             onPlayChannel = onPlayChannel,
             onPlayCatchup = onPlayCatchup,
             onOpenTitle = onOpenTitle,
+            initialChannelKey = initialChannelKey,
             wideGuide = maxWidth >= 500.dp && maxWidth > maxHeight,
         )
     }
@@ -217,6 +219,7 @@ private fun LiveTvGuideContent(
     onPlayCatchup: (LiveChannel, EpgProgram) -> Unit,
     onOpenTitle: ((String, Int, String) -> Unit)?,
     wideGuide: Boolean,
+    initialChannelKey: String?,
 ) {
     val tokens = MaterialTheme.nuvio
     val channelColumnWidth = if (wideGuide) WideChannelColumnWidth else PortraitChannelColumnWidth
@@ -242,7 +245,16 @@ private fun LiveTvGuideContent(
         }
     }
     val playlistChoices = playlistGroupCounts.map { (p, n) -> PlaylistChoice(p.id, p.name, pluralStringResource(Res.plurals.livetv_ui_groups, n, n)) }
-    val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
+    // Resolve against all accessible groups before applying the current playlist filter.
+    // The request is one-shot: ordinary Back and later category changes keep their own state.
+    var initialCategoryHandled by rememberSaveable(initialChannelKey) { mutableStateOf(false) }
+    val requestedSection = remember(state, initialChannelKey, initialCategoryHandled) {
+        if (initialCategoryHandled || initialChannelKey == null) null
+        else guideCategoryForChannel(state, initialChannelKey)
+    }
+    val filteredPlaylistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
+    val targetPlaylistId = requestedSection?.group?.sourceId
+    val playlistId = if (filteredPlaylistId != null && targetPlaylistId != null) targetPlaylistId else filteredPlaylistId
     // Playlists with nothing in the guide because they're hidden: shown dimmed in the menu (not ones whose groups are only locked).
     val hiddenPlaylists = rememberHiddenPlaylists(playlists, remember(state.sections) { state.sections.mapNotNullTo(HashSet()) { it.group.sourceId } })
     val sections = if (playlistId == null) allSections else allSections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
@@ -253,12 +265,20 @@ private fun LiveTvGuideContent(
         mutableStateOf(LiveTvPreferences.currentUserState().lastGroupId.takeIf { settings.rememberLastGroup })
     }
     val selectedGroupId = if (sections.isEmpty()) ChannelGroup.ALL else
-        groupChoice.takeUnless { it == ChannelGroup.ALL && !allowAll }
+        (requestedSection?.group?.id ?: groupChoice).takeUnless { it == ChannelGroup.ALL && !allowAll }
     fun selectGroup(id: String) {
         groupChoice = id
         if (settings.rememberLastGroup) LiveTvPreferences.setLastGroup(id)
     }
     val selected = sections.firstOrNull { it.group.id == selectedGroupId } ?: sections.firstOrNull()
+    LaunchedEffect(requestedSection?.group?.id, targetPlaylistId) {
+        val target = requestedSection ?: return@LaunchedEffect
+        if (filteredPlaylistId != null && targetPlaylistId != null && filteredPlaylistId != targetPlaylistId) {
+            PlaylistFilter.select(targetPlaylistId)
+        }
+        selectGroup(target.group.id)
+        initialCategoryHandled = true
+    }
     var showCategories by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -276,7 +296,11 @@ private fun LiveTvGuideContent(
     }
 
     var showFilters by rememberSaveable { mutableStateOf(false) }
-    val filterSelection by LiveTvGuideFilters.selection.collectAsStateWithLifecycle()
+    val savedFilterSelection by LiveTvGuideFilters.selection.collectAsStateWithLifecycle()
+    // Show the entire selected category on this visit. Do not overwrite the user's synced
+    // filter settings just because they returned from a live channel.
+    var showFullCategory by rememberSaveable(initialChannelKey) { mutableStateOf(initialChannelKey != null) }
+    val filterSelection = if (showFullCategory) GuideFilterSelection() else savedFilterSelection
     val (language, includeUnknown, coverageFilter) = filterSelection
     val languageActive = language != null || !includeUnknown
     val coverageActive = coverageFilter != GuideCoverageFilter.ALL
@@ -554,7 +578,7 @@ private fun LiveTvGuideContent(
             GuideRoundButton(
                 icon = if (searching) Icons.Filled.Close else Icons.Filled.Search,
                 description = if (searching) stringResource(Res.string.action_close) else stringResource(Res.string.livetv_search_hint),
-                onClick = { searching = !searching; if (!searching) query = "" },
+                onClick = { initialCategoryHandled = true; searching = !searching; if (!searching) query = "" },
                 active = searching,
             )
             GuideRoundButton(
@@ -601,7 +625,7 @@ private fun LiveTvGuideContent(
                     choices = playlistChoices,
                     selectedId = playlistId,
                     allDetail = allSections.count { it.group.sourceId != null }.let { pluralStringResource(Res.plurals.livetv_ui_groups, it, it) },
-                    onSelect = PlaylistFilter::select,
+                    onSelect = { id -> initialCategoryHandled = true; PlaylistFilter.select(id) },
                     compact = true,
                     hidden = hiddenPlaylists,
                     onRename = { choice, name ->
@@ -687,6 +711,7 @@ private fun LiveTvGuideContent(
             wideGuide = wideGuide,
             onDismiss = { showCategories = false },
             onSelect = { id ->
+                initialCategoryHandled = true
                 if (activeGroupId != id || searching) scope.launch { listState.scrollToItem(0) }
                 selectGroup(id)
                 searching = false
@@ -696,7 +721,12 @@ private fun LiveTvGuideContent(
         )
     }
     if (showFilters) {
-        GuideFiltersDialog(languagesByKey, onDismiss = { showFilters = false })
+        GuideFiltersDialog(
+            languagesByKey,
+            onDismiss = { showFilters = false },
+            initialSelection = filterSelection.takeIf { showFullCategory },
+            onApplied = { showFullCategory = false },
+        )
     }
 
     detail?.let { (channel, program) ->

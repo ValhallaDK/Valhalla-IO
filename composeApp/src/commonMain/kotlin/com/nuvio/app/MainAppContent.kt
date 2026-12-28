@@ -2158,6 +2158,7 @@ internal fun MainAppContent(
                         onPlayChannel = ::openLiveChannel,
                         modifier = Modifier.fillMaxSize(),
                         onPlayCatchup = ::openLiveCatchup,
+                        initialChannelKey = route.initialChannelKey,
                         onOpenTitle = { type, tmdbId, title -> navController.navigate(DetailRoute(type = type, id = "tmdb:$tmdbId", title = title)) },
                     )
                 }

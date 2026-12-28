@@ -85,7 +85,7 @@ internal fun PlayerDestination(
         sourceFromLinkCache = launch.sourceFromLinkCache,
         sourceAutoSelected = launch.sourceAutoSelected,
         onBack = onBack,
-        onReturnToLiveTvGuide = { navController.returnToLiveTvGuide(route, liveTvGuideTitle) },
+        onReturnToLiveTvGuide = { key -> navController.returnToLiveTvGuide(route, liveTvGuideTitle, key) },
         onOpenInExternalPlayer = { request ->
             if (launch.stalkerMediaPolicy != null) {
                 NuvioToastController.show(com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.ENGINE)
