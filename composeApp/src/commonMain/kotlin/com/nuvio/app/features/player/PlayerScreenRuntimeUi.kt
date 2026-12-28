@@ -405,6 +405,13 @@ private fun PlayerScreenRuntime.currentInitialPositionRequestKey(): String? {
     return "$activePlaybackIdentity:${activeVideoId.orEmpty()}:$start"
 }
 
+internal fun canOpenExternalPlayerFromControls(
+    isLiveTv: Boolean,
+    hasStalkerMediaPolicy: Boolean,
+    isServerSource: Boolean,
+    hasClearKeys: Boolean,
+): Boolean = !isLiveTv && !hasStalkerMediaPolicy && !isServerSource && !hasClearKeys
+
 @Composable
 private fun PlayerScreenRuntime.RenderPlayerControls(
     displayedPositionMs: Long,
@@ -493,8 +500,17 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             chapters = chapters,
             onChaptersClick = if (chapters.isNotEmpty()) { { openChaptersPanel() } } else null,
             onOpenInExternalPlayer = args.onOpenInExternalPlayer
-                // External players cannot be handed ClearKey keys (or a portal's single-use links).
-                ?.takeUnless { activeStalkerMediaPolicy != null || ServerStreams.isServerSourceId(activeProviderAddonId) || activeClearKeys != null }
+                // A live IPTV URL has no finite end. On Android/ChromeOS a generic VIEW handler
+                // can download it instead of playing it; never expose that hand-off in live controls.
+                // Keep the existing restrictions for single-use portal links, server streams and ClearKey.
+                ?.takeIf {
+                    canOpenExternalPlayerFromControls(
+                        isLiveTv = isLiveTv,
+                        hasStalkerMediaPolicy = activeStalkerMediaPolicy != null,
+                        isServerSource = ServerStreams.isServerSourceId(activeProviderAddonId),
+                        hasClearKeys = activeClearKeys != null,
+                    )
+                }
                 ?.let { openExternal ->
                 {
                     val loadedSubtitles = addonSubtitles

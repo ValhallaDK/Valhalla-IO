@@ -54,11 +54,11 @@ jobs:
             androidApp/build/outputs/apk/full/debug/*.apk
             out/openvpn2-corresponding-source.tar.gz
           if-no-files-found: error
-      - name: Run compact guide regression tests
+      - name: Run Valhalla regression tests
         env:
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
-          ./gradlew :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.livetv.ui.CompactGuideLayoutTest' -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace
+          ./gradlew :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.livetv.ui.CompactGuideLayoutTest' --tests 'com.nuvio.app.features.player.ExternalPlayerControlSafetyTest' -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace
