@@ -276,6 +276,17 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
             !LiveTvPlayback.isSportsClip(activeSourceUrl),
         onPanelOpened = { controlsVisible = false },
         onSwitch = { channel, nowTitle -> switchLiveChannel(channel, nowTitle) },
+        onReturnToGuide = args.onReturnToLiveTvGuide?.let { returnToGuide ->
+            {
+                // Release the live connection/buffer promptly before resuming the guide.
+                cancelLiveEndReconnect()
+                shouldPlay = false
+                playerController?.setMuted(true)
+                playerController?.discardLiveTimeshift()
+                playerController?.pause()
+                returnToGuide()
+            }
+        },
         // Works for any live channel: Multiview opens with this channel in the first pane.
         onOpenMultiview = if (!isMultiviewSupported || openMultiview == null) null else {
             {

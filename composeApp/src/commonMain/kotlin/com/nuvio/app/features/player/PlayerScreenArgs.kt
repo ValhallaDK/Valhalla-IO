@@ -48,4 +48,5 @@ internal data class PlayerScreenArgs(
     val stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
     val sourceFromLinkCache: Boolean = false,
     val sourceAutoSelected: Boolean = false,
+    val onReturnToLiveTvGuide: (() -> Unit)? = null,
 )

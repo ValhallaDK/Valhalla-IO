@@ -24,6 +24,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +56,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CalendarViewDay
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Scoreboard
@@ -103,6 +106,7 @@ import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_close
 import nuvio.composeapp.generated.resources.livetv_player_channels
+import nuvio.composeapp.generated.resources.livetv_guide
 import nuvio.composeapp.generated.resources.livetv_player_guide
 import org.jetbrains.compose.resources.stringResource
 import nuvio.composeapp.generated.resources.livetv_ui_addon_stream
@@ -142,6 +146,7 @@ internal fun LiveTvPlayerOverlay(
     matchCenterEnabled: Boolean = false,
     bufferStarting: Boolean = false,
     onGoLive: (() -> Unit)? = null,
+    onReturnToGuide: (() -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val state by remember { LiveTvRepository.ensureLoaded(); LiveTvViewState.list }.collectAsStateWithLifecycle()
@@ -367,7 +372,7 @@ internal fun LiveTvPlayerOverlay(
                     Text(stringResource(Res.string.livetv_player_buffer_starting), style = MaterialTheme.typography.labelMedium,
                         color = Color.White, modifier = Modifier.background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(8.dp)).padding(8.dp))
                 }
-                if (onGoLive != null) OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_go_live), onGoLive)
+                if (onGoLive != null) OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_go_live), onClick = onGoLive)
                 if (matchId != null) {
                     OverlayAction(Icons.Filled.Scoreboard, stringResource(Res.string.livetv_sports_match_center)) {
                         openedMatchId = matchId
@@ -390,7 +395,7 @@ internal fun LiveTvPlayerOverlay(
                         onOpenMultiview()
                     }
                 }
-                OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_channels)) {
+                val openChannels: () -> Unit = {
                     if (liveSettings.panelRowLists.isNotEmpty() && liveSettings.panelRow != "OFF") {
                         val available = sections.mapTo(HashSet()) { it.group.id }
                         groupId = openingShortcut(liveSettings, available)
@@ -398,6 +403,18 @@ internal fun LiveTvPlayerOverlay(
                     panel = OverlayPanel.CHANNELS
                     panelOpen = true
                     onPanelOpened()
+                }
+                if (onReturnToGuide != null) {
+                    // Tap returns to the full guide; long press retains the quick channel panel.
+                    OverlayAction(
+                        Icons.Filled.CalendarViewDay,
+                        stringResource(Res.string.livetv_guide),
+                        onLongClick = openChannels,
+                        onLongClickLabel = stringResource(Res.string.livetv_player_channels),
+                        onClick = onReturnToGuide,
+                    )
+                } else {
+                    OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_channels), onClick = openChannels)
                 }
             }
         }
@@ -562,14 +579,21 @@ private fun GoalPopup(n: GoalNote, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun OverlayAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun OverlayAction(
+    icon: ImageVector,
+    label: String,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(NuvioTokens.Radius.full)
     Row(
         modifier = Modifier.clip(shape)
             .background(Color.Black.copy(alpha = 0.55f))
             .border(1.dp, Color.White.copy(alpha = 0.2f), shape)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel)
             .padding(horizontal = NuvioTokens.Space.s14, vertical = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),

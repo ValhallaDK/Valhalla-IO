@@ -55,6 +55,30 @@ internal class NuvioNavigator(
         }
     }
 
+    /** Close the player and reuse an existing guide entry, retaining its SaveableState. */
+    fun returnToLiveTvGuide(expectedPlayer: PlayerRoute, guideTitle: String) {
+        if (currentRoute !== expectedPlayer) return
+        val previous = routes.dropLast(1)
+        if (previous.lastOrNull() is LiveTvGuideRoute) {
+            popBackStack(expectedPlayer)
+            return
+        }
+        val existing = previous.filterIsInstance<LiveTvGuideRoute>().lastOrNull()
+        if (existing != null) {
+            navigate(existing) {
+                popUpTo<LiveTvGuideRoute>()
+                launchSingleTop = true
+            }
+        } else {
+            // Played from the channel list, Home, etc.: replace the player, never stack a
+            // guide on top of a playing source or reopen the player on the next Back.
+            navigate(LiveTvGuideRoute(guideTitle)) {
+                popUpTo<PlayerRoute> { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
     fun popBackStack(expectedRoute: AppRoute? = null): Boolean {
         if (expectedRoute != null && currentRoute != expectedRoute) return false
         if (backStack.size > 1) {

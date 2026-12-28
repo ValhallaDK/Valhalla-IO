@@ -69,6 +69,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -174,6 +175,15 @@ internal fun compactGuideRowHeight(wideGuide: Boolean, detailed: Boolean, compac
     compact && !twoLineNames -> 52.dp
     else -> 64.dp
 }
+
+/** Retain clock time when the new guide window starts at a different hour. */
+internal fun restoredGuideScrollOffset(
+    viewportMs: Long,
+    gridStartMs: Long,
+    pxPerMs: Float,
+    maxScrollPx: Int,
+): Int = (((viewportMs - gridStartMs).coerceAtLeast(0L)) * pxPerMs).toInt()
+    .coerceIn(0, maxScrollPx.coerceAtLeast(0))
 
 /**
  * The TV guide: a time grid, channels down the side, hours across. Tap a show for its details,
@@ -288,6 +298,10 @@ private fun LiveTvGuideContent(
     val gridEnd = (now / SLOT_MS) * SLOT_MS + 24 * HOUR_MS
     val listState = rememberLazyListState()
     val hScroll = rememberScrollState()
+    // Save an absolute clock position, not just pixels relative to a moving programme window.
+    var playbackViewportMs by rememberSaveable(profile) { mutableStateOf<Long?>(null) }
+    var playbackTopChannelKey by rememberSaveable(profile) { mutableStateOf<String?>(null) }
+    var playbackTopChannelOffset by rememberSaveable(profile) { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
 
@@ -419,6 +433,19 @@ private fun LiveTvGuideContent(
     }
 
     fun pxPerMs(): Float = with(density) { HourWidth.toPx() } / HOUR_MS
+    fun rememberPlaybackViewport() {
+        playbackViewportMs = gridStart + (hScroll.value / pxPerMs()).toLong()
+        playbackTopChannelKey = channels.getOrNull(listState.firstVisibleItemIndex)?.key
+        playbackTopChannelOffset = listState.firstVisibleItemScrollOffset
+    }
+    fun playFromGuide(channel: LiveChannel, nowTitle: String?) {
+        rememberPlaybackViewport()
+        onPlayChannel(channel, nowTitle)
+    }
+    fun replayFromGuide(channel: LiveChannel, program: EpgProgram) {
+        rememberPlaybackViewport()
+        onPlayCatchup(channel, program)
+    }
     fun jumpToNow() {
         scope.launch {
             val target = ((now - gridStart - 15 * 60_000L).coerceAtLeast(0) * pxPerMs()).toInt()
@@ -427,7 +454,28 @@ private fun LiveTvGuideContent(
     }
     // Jump to now only on first open; coming back from a channel keeps the guide where it was.
     var jumpedToNow by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { if (!jumpedToNow) { jumpedToNow = true; jumpToNow() } }
+    LaunchedEffect(Unit) {
+        val savedTime = playbackViewportMs
+        if (savedTime != null) {
+            // Wait for the shared time ruler to measure before applying the saved clock time.
+            val maxScroll = snapshotFlow { hScroll.maxValue }.first { it < Int.MAX_VALUE }
+            hScroll.scrollTo(restoredGuideScrollOffset(savedTime, gridStart, pxPerMs(), maxScroll))
+            playbackViewportMs = null
+            jumpedToNow = true
+        } else if (!jumpedToNow) {
+            jumpedToNow = true
+            jumpToNow()
+        }
+    }
+    // LazyListState restores the index; also restore by stable channel key if provider
+    // ordering changed while playback was open. If removed, retain the saved index.
+    LaunchedEffect(channels, searching && searchShows) {
+        val key = playbackTopChannelKey ?: return@LaunchedEffect
+        if (channels.isEmpty() || (searching && searchShows)) return@LaunchedEffect
+        val index = channels.indexOfFirst { it.key == key }
+        if (index >= 0) listState.scrollToItem(index, playbackTopChannelOffset)
+        playbackTopChannelKey = null
+    }
 
     LaunchedEffect(channels, gridStart, gridEnd, generation, now / HOUR_MS, channelColumnWidth) {
         snapshotFlow {
@@ -623,7 +671,7 @@ private fun LiveTvGuideContent(
                     now = now,
                     hScroll = hScroll,
                     pxPerMs = ::pxPerMs,
-                    onPlay = { onPlayChannel(channel, programs[channel.key]?.firstOrNull { it.isLive(now) }?.title) },
+                    onPlay = { playFromGuide(channel, programs[channel.key]?.firstOrNull { it.isLive(now) }?.title) },
                     onProgram = { detail = channel to it },
                 )
             }
@@ -657,9 +705,9 @@ private fun LiveTvGuideContent(
             onDismiss = { detail = null },
             onPlay = {
                 detail = null
-                onPlayChannel(channel, program.title.takeIf { program.eventScheduleEstimatedEnd == null && program.isLive(now) })
+                playFromGuide(channel, program.title.takeIf { program.eventScheduleEstimatedEnd == null && program.isLive(now) })
             },
-            onReplay = if (LiveTvCatchup.isReplayable(channel, program, now)) ({ detail = null; onPlayCatchup(channel, program) }) else null,
+            onReplay = if (LiveTvCatchup.isReplayable(channel, program, now)) ({ detail = null; replayFromGuide(channel, program) }) else null,
             onOpenTitle = onOpenTitle?.let { open -> { type, id, name -> detail = null; open(type, id, name) } },
             onCheckAlternatives = if (CurrentGuideStationProbeHost(channel.key).channels().size >= 2)
                 ({ detail = null; stationToCheck = channel }) else null,
@@ -668,7 +716,7 @@ private fun LiveTvGuideContent(
     stationToCheck?.let { station ->
         GuideStationChecksDialog(station, onDismiss = { stationToCheck = null }, onPlay = { selected ->
             stationToCheck = null
-            onPlayChannel(selected, programs[selected.key]?.firstOrNull { it.isLive(now) }?.title)
+            playFromGuide(selected, programs[selected.key]?.firstOrNull { it.isLive(now) }?.title)
         })
     }
 }

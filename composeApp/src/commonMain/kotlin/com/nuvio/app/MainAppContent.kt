@@ -2107,6 +2107,7 @@ internal fun MainAppContent(
                         launchPreparedExternalPlayer = ::launchPreparedExternalPlayer,
                         openExternalStreamUrl = ::openExternalStreamUrl,
                         onOpenPartyMedia = ::openPartyMedia,
+                        liveTvGuideTitle = liveTvGuideTitle,
                     )
                 }
                 entry<CatalogRoute> { route ->

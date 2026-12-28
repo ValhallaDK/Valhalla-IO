@@ -29,6 +29,7 @@ internal fun PlayerDestination(
     launchPreparedExternalPlayer: suspend (PlayerLaunch, ExternalPlayerIntentResult.Success, Double?) -> Boolean,
     openExternalStreamUrl: (String) -> Boolean,
     onOpenPartyMedia: (PartyMedia) -> Unit,
+    liveTvGuideTitle: String,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val onBack = rememberGuardedPopBackStack(navController, route)
@@ -84,6 +85,7 @@ internal fun PlayerDestination(
         sourceFromLinkCache = launch.sourceFromLinkCache,
         sourceAutoSelected = launch.sourceAutoSelected,
         onBack = onBack,
+        onReturnToLiveTvGuide = { navController.returnToLiveTvGuide(route, liveTvGuideTitle) },
         onOpenInExternalPlayer = { request ->
             if (launch.stalkerMediaPolicy != null) {
                 NuvioToastController.show(com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.ENGINE)

@@ -51,6 +51,7 @@ fun PlayerScreen(
     stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
     sourceFromLinkCache: Boolean = false,
     sourceAutoSelected: Boolean = false,
+    onReturnToLiveTvGuide: (() -> Unit)? = null,
 ) {
     DisposableEffect(Unit) {
         com.nuvio.app.features.livetv.data.VideoPlaying.opened()
@@ -102,6 +103,7 @@ fun PlayerScreen(
             stream = stream,
             sourceFromLinkCache = sourceFromLinkCache,
             sourceAutoSelected = sourceAutoSelected,
+            onReturnToLiveTvGuide = onReturnToLiveTvGuide,
         )
     )
 }

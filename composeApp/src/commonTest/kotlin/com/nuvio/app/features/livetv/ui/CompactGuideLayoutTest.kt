@@ -7,6 +7,14 @@ import kotlin.test.assertEquals
 
 class CompactGuideLayoutTest {
     @Test
+    fun restoringClockTimeAccountsForAChangedGridStart() {
+        assertEquals(500, restoredGuideScrollOffset(1_500L, 1_000L, 1f, 900))
+        assertEquals(100, restoredGuideScrollOffset(1_500L, 1_400L, 1f, 900))
+        assertEquals(0, restoredGuideScrollOffset(1_500L, 2_000L, 1f, 900))
+        assertEquals(90, restoredGuideScrollOffset(1_500L, 1_000L, 1f, 90))
+    }
+
+    @Test
     fun landscapeFitsMoreRowsWhileRespectingDetailedAndTwoLinePreferences() {
         assertEquals(48.dp, compactGuideRowHeight(true, false, false, false))
         assertEquals(48.dp, compactGuideRowHeight(true, false, true, false))
