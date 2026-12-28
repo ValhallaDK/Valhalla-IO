@@ -1,5 +1,12 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.withFrameNanos
+
+import com.nuvio.app.core.ui.tvFocusRing
+
 import nuvio.composeapp.generated.resources.livetv_guide_filtered
 import com.nuvio.app.features.livetv.record.matchesGuideAiring
 import com.nuvio.app.features.livetv.record.optionalGuideDetails
@@ -327,6 +334,14 @@ private fun LiveTvGuideContent(
     var playbackTopChannelKey by rememberSaveable(profile) { mutableStateOf<String?>(null) }
     var playbackTopChannelOffset by rememberSaveable(profile) { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
+    val television = LocalTvRemoteMode.current
+    val guideFocus = remember { FocusRequester() }
+    LaunchedEffect(television) {
+        if (television) {
+            withFrameNanos { }
+            runCatching { guideFocus.requestFocus() }
+        }
+    }
     val density = LocalDensity.current
 
     // Coverage only needs a classification per channel. Read a bounded batch at a time
@@ -574,6 +589,7 @@ private fun LiveTvGuideContent(
                 description = categoryTitle,
                 onClick = { showCategories = true },
                 modifier = Modifier.weight(1f),
+                focusRequester = if (television) guideFocus else null,
             )
             GuideRoundButton(
                 icon = if (searching) Icons.Filled.Close else Icons.Filled.Search,
@@ -825,7 +841,7 @@ private fun GuideRow(
                                 .clip(shape)
                                 .background(tokens.colors.surface)
                                 .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
-                                .clickable { onProgram(EpgProgram(startMs = gap.startMs, stopMs = gap.stopMs, title = channel.name)) },
+                                .tvFocusRing().clickable { onProgram(EpgProgram(startMs = gap.startMs, stopMs = gap.stopMs, title = channel.name)) },
                             contentAlignment = Alignment.CenterStart,
                         ) {
                             Row(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
@@ -853,7 +869,7 @@ private fun GuideRow(
                             .clip(shape)
                             .background(if (live) accent.copy(alpha = 0.15f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
                             .border(1.dp, if (live) accent.copy(alpha = 0.55f) else tokens.colors.textPrimary.copy(alpha = 0.08f), shape)
-                            .clickable { onProgram(p) },
+                            .tvFocusRing().clickable { onProgram(p) },
                     ) {
                         // Keep the title of the current airing visible when its start is offscreen.
                         // The progress bar still spans the true programme duration.
@@ -948,7 +964,7 @@ private fun GuideChannelTile(
                 .clip(shape)
                 .background(tokens.colors.surface)
                 .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
-                .clickable(onClick = onPlay)
+                .tvFocusRing().clickable(onClick = onPlay)
                 .padding(top = if (!showLogo && quality != null) NuvioTokens.Space.s12 else 0.dp)
                 .padding(NuvioTokens.Space.s3),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1070,7 +1086,7 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, showCount: Boolean
             .clip(shape)
             .background(if (selected) tokens.colors.accent else Color.Transparent)
             .border(1.dp, if (selected) tokens.colors.accent else tokens.colors.textPrimary.copy(alpha = 0.16f), shape)
-            .clickable(onClick = onClick)
+            .tvFocusRing().clickable(onClick = onClick)
             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
@@ -1082,7 +1098,7 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, showCount: Boolean
 
 /** The guide keeps just the currently selected category in the toolbar. */
 @Composable
-private fun GuideCategoryButton(title: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun GuideCategoryButton(title: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null) {
     val tokens = MaterialTheme.nuvio
     val accent = guideAccentColor()
     val shape = RoundedCornerShape(8.dp)
@@ -1092,7 +1108,8 @@ private fun GuideCategoryButton(title: String, description: String, onClick: () 
                 .clip(shape)
                 .background(tokens.colors.surface)
                 .border(1.dp, accent.copy(alpha = 0.45f), shape)
-                .clickable(role = Role.Button, onClick = onClick)
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                .tvFocusRing().clickable(role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = "$description: $title" }
                 .padding(start = 10.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1206,7 +1223,7 @@ private fun GuideShowResults(
                         .fillMaxWidth()
                         .clip(shape)
                         .background(if (live) tokens.colors.accent.copy(alpha = 0.22f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
-                        .clickable { onOpen(channel, p) }
+                        .tvFocusRing().clickable { onOpen(channel, p) }
                         .padding(NuvioTokens.Space.s8),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
@@ -1244,7 +1261,7 @@ private fun GuideRoundButton(icon: ImageVector, description: String, onClick: ()
     Box(
         modifier = Modifier.size(40.dp).clip(CircleShape)
             .background(if (active) guideAccentColor().copy(alpha = 0.14f) else tokens.colors.surface)
-            .clickable(role = Role.Button, onClick = onClick),
+            .tvFocusRing().clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

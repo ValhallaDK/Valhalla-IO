@@ -1,5 +1,7 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -43,7 +45,10 @@ internal fun RootTabHost(
     key(profileId) {
         val tabStateHolder = rememberSaveableStateHolder()
         val visitedTabs = remember { mutableSetOf<AppScreenTab>() }
-        val displayedTabs = remember(selectedTab) { (visitedTabs + selectedTab).toList() }
+        val television = LocalTvRemoteMode.current
+        val displayedTabs = remember(selectedTab, television) {
+            if (television) listOf(selectedTab) else (visitedTabs + selectedTab).toList()
+        }
         SideEffect { visitedTabs += selectedTab }
 
         Layout(

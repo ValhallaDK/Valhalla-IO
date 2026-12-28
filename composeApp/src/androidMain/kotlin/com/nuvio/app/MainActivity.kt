@@ -1,5 +1,8 @@
 package com.nuvio.app
 
+import android.content.pm.PackageManager
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+
 import android.content.Intent
 import android.content.res.Configuration
 import com.nuvio.app.features.audiosync.AudioSyncFallback
@@ -186,6 +189,7 @@ open class MainActivity : AppCompatActivity() {
             CompositionLocalProvider(
                 LocalLaunchAnimationLoading provides { loadingAnimation = it },
                 LocalLaunchIcon provides launchIcon,
+                LocalTvRemoteMode provides ((resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION || packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)),
             ) {
                 App()
             }

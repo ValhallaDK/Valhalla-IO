@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -395,7 +397,7 @@ private fun ManageRow(
     ) {
         // The handle stays outside the part that takes taps, so holding it still never picks the row.
         Row(
-            modifier = Modifier.weight(1f).combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            modifier = Modifier.weight(1f).tvFocusRing().combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(start = NuvioTokens.Space.s12, end = NuvioTokens.Space.s10, top = NuvioTokens.Space.s6, bottom = NuvioTokens.Space.s6),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),

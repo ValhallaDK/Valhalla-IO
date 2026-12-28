@@ -1,5 +1,8 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import com.nuvio.app.core.ui.TvRemoteNavigationBar
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -89,10 +92,11 @@ internal fun MainTabsDestination(
     PlatformBackHandler(enabled = rootRouteActive, onBack = onBack)
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val television = LocalTvRemoteMode.current
         val useMenu = PhoneMenu.supported && !useNativeNavigation
         val mediaShowing by MediaPages.showing.collectAsStateWithLifecycle()
         val isTabletLayout = rememberTabLayout(
-            wide = useTabletFloatingTabBar || maxWidth >= 768.dp,
+            wide = television || useTabletFloatingTabBar || maxWidth >= 768.dp,
             keepNuTubeHost = useMenu && mediaShowing == MediaPages.VIDEOS,
         )
         val tabActions = remember(actions, isTabletLayout) { actions(isTabletLayout) }
@@ -239,8 +243,11 @@ internal fun MainTabsDestination(
                 .alpha(if (initialHomeReady) 1f else 0f),
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0),
+            topBar = {
+                if (television) TvRemoteNavigationBar(floatingNavigationItems, rootRouteActive && initialHomeReady)
+            },
             bottomBar = {
-                if (!isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC && useMenu) {
+                if (!television && !isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC && useMenu) {
                     NuvioClassicNavigationBar(itemCount = floatingNavigationItems.size) {
                         barPages.forEach { page ->
                             val drawable = page.drawable
@@ -279,7 +286,7 @@ internal fun MainTabsDestination(
                             )
                         }
                     }
-                } else if (!isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC) {
+                } else if (!television && !isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC) {
                     NuvioClassicNavigationBar(itemCount = floatingNavigationItems.size) {
                         NavItem(
                             selected = mediaShowing == null && selectedTab == AppScreenTab.Home,
@@ -332,7 +339,7 @@ internal fun MainTabsDestination(
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize()) {
                 CompositionLocalProvider(
-                    LocalNuvioBottomNavigationOverlayPadding provides (if (useNativeBottomTabs) 49.dp else if (!isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC) 72.dp else 0.dp) + musicBarRoom,
+                    LocalNuvioBottomNavigationOverlayPadding provides (if (television) 0.dp else if (useNativeBottomTabs) 49.dp else if (!isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC) 72.dp else 0.dp) + musicBarRoom,
                     LocalNuvioNavBarScrollState provides navBarScrollState,
                 ) {
                     AppTabHost(
@@ -344,10 +351,10 @@ internal fun MainTabsDestination(
                             .fillMaxSize()
                             .then(when {
                                 MediaPages.hostedInline -> Modifier.clearAndSetSemantics {}
-                                isTabletLayout || navBarStyleSetting != NavBarStyle.CLASSIC -> Modifier.hazeSource(state = navBarHazeState)
+                                !television && (isTabletLayout || navBarStyleSetting != NavBarStyle.CLASSIC) -> Modifier.hazeSource(state = navBarHazeState)
                                 else -> Modifier
                             })
-                            .then(if (navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
+                            .then(if (!television && navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
                             .padding(innerPadding),
                     )
                 }
@@ -377,7 +384,7 @@ internal fun MainTabsDestination(
                     SideEffect { musicBarShown = false }
                 }
 
-                if (isTabletLayout && !useNativeBottomTabs) {
+                if (!television && isTabletLayout && !useNativeBottomTabs) {
                     val tabletNavBarScrollState = remember { NuvioNavBarScrollState().apply { collapse() } }
                     FloatingNavigationBar(
                         modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 416.dp),
@@ -393,7 +400,7 @@ internal fun MainTabsDestination(
                     )
                 }
 
-                if (!isTabletLayout && !useNativeBottomTabs && navBarStyleSetting != NavBarStyle.CLASSIC) {
+                if (!television && !isTabletLayout && !useNativeBottomTabs && navBarStyleSetting != NavBarStyle.CLASSIC) {
                     when (navBarStyleSetting) {
                         NavBarStyle.EXPANDED -> navBarScrollState.expand()
                         NavBarStyle.COMPACT -> navBarScrollState.collapse()

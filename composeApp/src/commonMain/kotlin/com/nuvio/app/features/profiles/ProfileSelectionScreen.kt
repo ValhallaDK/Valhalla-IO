@@ -1,5 +1,7 @@
 package com.nuvio.app.features.profiles
 
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -263,7 +265,7 @@ fun ProfileSelectionScreen(
                         else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                         shape = RoundedCornerShape(24.dp),
                     )
-                    .clickable(enabled = interactionEnabled) { isEditMode = !isEditMode }
+                    .tvFocusRing().clickable(enabled = interactionEnabled) { isEditMode = !isEditMode }
                     .padding(horizontal = 24.dp, vertical = 10.dp),
             ) {
                 Text(
@@ -355,7 +357,7 @@ private fun ProfileAvatarCard(
                 translationY = animOffset.value
             }
             .clip(RoundedCornerShape(20.dp))
-            .clickable(
+            .tvFocusRing().clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
                 indication = null,
@@ -505,7 +507,7 @@ private fun AddProfileCard(
                 translationY = animOffset.value
             }
             .clip(RoundedCornerShape(20.dp))
-            .clickable(
+            .tvFocusRing().clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
                 indication = null,

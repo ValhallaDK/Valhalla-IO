@@ -1,5 +1,11 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -83,6 +89,8 @@ import com.nuvio.app.features.streams.StreamBadge
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.core.i18n.localizedEpisodeTitle
+
+internal val LocalTvPlayerPrimaryFocus = staticCompositionLocalOf<FocusRequester?> { null }
 
 @Composable
 internal fun PlayerControlsShell(
@@ -577,7 +585,7 @@ internal fun PlayerHeaderIconButton(
             .size(buttonSize)
             .clip(CircleShape)
             .background(Color.Black.copy(alpha = 0.35f))
-            .clickable(onClick = onClick),
+            .tvFocusRing().clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -634,7 +642,7 @@ private fun SideControlButton(
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .tvFocusRing().clickable(onClick = onClick)
             .padding(metrics.sideButtonPadding),
         contentAlignment = Alignment.Center,
     ) {
@@ -654,6 +662,7 @@ internal fun PlayPauseControlButton(
     metrics: PlayerLayoutMetrics,
     onClick: () -> Unit,
 ) {
+    val primaryFocus = LocalTvPlayerPrimaryFocus.current
     val playPausePainter = appIconPainter(
         if (isPlaying) AppIconResource.PlayerPause else AppIconResource.PlayerPlay,
     )
@@ -661,7 +670,8 @@ internal fun PlayPauseControlButton(
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .then(if (primaryFocus != null) Modifier.focusRequester(primaryFocus) else Modifier)
+            .tvFocusRing().clickable(onClick = onClick)
             .padding(metrics.playButtonPadding),
         contentAlignment = Alignment.Center,
     ) {
@@ -925,7 +935,7 @@ internal fun LockedPlayerOverlay(
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.52f))
                     .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
-                    .clickable(onClick = onUnlock),
+                    .tvFocusRing().clickable(onClick = onUnlock),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -1030,9 +1040,9 @@ private fun PlayerActionPillButton(
             .clip(RoundedCornerShape(22.dp))
             .then(
                 if (onLongClick != null) {
-                    Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                    Modifier.tvFocusRing().combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 } else {
-                    Modifier.clickable(onClick = onClick)
+                    Modifier.tvFocusRing().clickable(onClick = onClick)
                 },
             )
             .padding(horizontal = 12.dp, vertical = 12.dp),

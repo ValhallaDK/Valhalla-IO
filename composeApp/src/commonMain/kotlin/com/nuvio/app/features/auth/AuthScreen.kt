@@ -1,5 +1,7 @@
 package com.nuvio.app.features.auth
 
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -892,7 +894,7 @@ private fun AuthTermsAcknowledgement(
         Spacer(modifier = Modifier.width(4.dp * scale))
         Text(
             text = stringResource(Res.string.compose_auth_terms_link),
-            modifier = Modifier.clickable(onClick = onTermsClick),
+            modifier = Modifier.tvFocusRing().clickable(onClick = onTermsClick),
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = AuthTextPrimary,
                 fontSize = (13f * scale).sp,
@@ -938,7 +940,7 @@ private fun AuthTextField(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier
+            modifier = Modifier.tvFocusRing()
                 .weight(1f)
                 .fillMaxHeight(),
             singleLine = true,
@@ -982,7 +984,7 @@ private fun AuthTextField(
                 modifier = Modifier
                     .size(30.dp)
                     .clip(RoundedCornerShape(15.dp))
-                    .clickable(onClick = onPasswordVisibilityToggle),
+                    .tvFocusRing().clickable(onClick = onPasswordVisibilityToggle),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -1008,7 +1010,7 @@ internal fun AuthPrimaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier
+        modifier = Modifier.tvFocusRing()
             .fillMaxWidth()
             .height(height),
         enabled = enabled,
@@ -1082,7 +1084,7 @@ private fun AuthModeToggle(
             Text(
                 text = if (signUp) stringResource(Res.string.compose_auth_sign_in)
                 else stringResource(Res.string.compose_auth_sign_up),
-                modifier = Modifier.clickable(onClick = onToggleAuthMode),
+                modifier = Modifier.tvFocusRing().clickable(onClick = onToggleAuthMode),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = AuthTextPrimary,
                     fontSize = (14f * scale).sp,
@@ -1135,7 +1137,7 @@ internal fun AuthSecondaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier
+        modifier = Modifier.tvFocusRing()
             .fillMaxWidth()
             .height(height),
         enabled = enabled,

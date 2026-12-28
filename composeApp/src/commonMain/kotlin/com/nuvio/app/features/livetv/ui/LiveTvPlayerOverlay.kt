@@ -1,5 +1,14 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.SideEffect
+
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.foundation.layout.widthIn
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.SportsEvent
@@ -133,6 +142,7 @@ internal fun LiveTvPlayerOverlay(
     bufferStarting: Boolean = false,
     onGoLive: (() -> Unit)? = null,
     onReturnToGuide: (() -> Unit)? = null,
+    onPanelVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
     val state by remember { LiveTvRepository.ensureLoaded(); LiveTvViewState.list }.collectAsStateWithLifecycle()
@@ -150,6 +160,10 @@ internal fun LiveTvPlayerOverlay(
     val sections = if (playlistId == null) allSections else allSections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
 
     var panelOpen by rememberSaveable { mutableStateOf(false) }
+    val television = LocalTvRemoteMode.current
+    SideEffect { onPanelVisibilityChanged(panelOpen) }
+    DisposableEffect(Unit) { onDispose { onPanelVisibilityChanged(false) } }
+    val panelCloseFocus = remember { FocusRequester() }
     var panel by rememberSaveable { mutableStateOf(OverlayPanel.CHANNELS) }
     var openedMatchId by rememberSaveable { mutableStateOf<String?>(null) }
     var openedMatchChannel by rememberSaveable { mutableStateOf<String?>(null) }
@@ -191,6 +205,12 @@ internal fun LiveTvPlayerOverlay(
     val watchedPick by SportsLive.picked.collectAsStateWithLifecycle()
     val watchedEventId = remember(currentKey, sportsMatches, sportsEvents, sportsSettings, watchedPick, now / 60_000) {
         currentKey?.let { key -> runCatching { SportsRepository.liveGameOn(key)?.event?.id }.getOrNull() }
+    }
+    LaunchedEffect(television, panelOpen, panel) {
+        if (television && panelOpen && panel != OverlayPanel.MATCH_CENTER) {
+            withFrameNanos { }
+            runCatching { panelCloseFocus.requestFocus() }
+        }
     }
     val matchCenterOpen = panelOpen && panel == OverlayPanel.MATCH_CENTER
     val matchId = watchedEventId?.takeIf { matchCenterEnabled && sportsSettings.showInSidebar }
@@ -372,7 +392,7 @@ internal fun LiveTvPlayerOverlay(
         if (panelOpen) {
             // Tapping outside the panel closes it.
             Box(
-                modifier = Modifier.fillMaxSize().clickable(
+                modifier = Modifier.fillMaxSize().then(if (television) Modifier.focusProperties { canFocus = false } else Modifier).clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { panelOpen = false },
@@ -400,7 +420,7 @@ internal fun LiveTvPlayerOverlay(
                     .height(maxHeight - panelTop)
                     .clip(shape)
                     .background(tokens.colors.background.copy(alpha = 0.95f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .then(if (television) Modifier else Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {})
                     .safeDrawingPadding()
                     .padding(top = NuvioTokens.Space.s8),
             ) {
@@ -451,7 +471,9 @@ internal fun LiveTvPlayerOverlay(
                     }
                     Box(
                         modifier = Modifier.padding(end = NuvioTokens.Space.s8).size(34.dp).clip(CircleShape)
-                            .background(tokens.colors.surface).clickable { panelOpen = false },
+                            .background(tokens.colors.surface)
+                            .then(if (television) Modifier.focusRequester(panelCloseFocus) else Modifier)
+                            .tvFocusRing().clickable { panelOpen = false },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.action_close), tint = tokens.colors.textPrimary, modifier = Modifier.size(NuvioTokens.Icon.sm))
@@ -502,7 +524,7 @@ private fun GoalPopup(n: GoalNote, onClick: () -> Unit) {
         modifier = Modifier.widthIn(max = 300.dp).clip(shape)
             .background(Color.Black.copy(alpha = 0.78f))
             .border(1.dp, tokens.colors.accent.copy(alpha = 0.7f), shape)
-            .clickable(onClick = onClick)
+            .tvFocusRing().clickable(onClick = onClick)
             .padding(NuvioTokens.Space.s12),
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
     ) {
@@ -539,7 +561,7 @@ private fun OverlayAction(
         modifier = Modifier.clip(shape)
             .background(Color.Black.copy(alpha = 0.55f))
             .border(1.dp, Color.White.copy(alpha = 0.2f), shape)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel)
+            .tvFocusRing().combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel)
             .padding(horizontal = NuvioTokens.Space.s14, vertical = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
@@ -579,7 +601,7 @@ private fun PanelPill(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(shape)
             .background(if (selected) tokens.colors.accent else Color.Transparent)
             .border(1.dp, if (selected) tokens.colors.accent else tokens.colors.textPrimary.copy(alpha = 0.16f), shape)
-            .clickable(onClick = onClick)
+            .tvFocusRing().clickable(onClick = onClick)
             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s6),
     )
 }
@@ -591,7 +613,7 @@ private fun SegmentButton(label: String, selected: Boolean, modifier: Modifier, 
         modifier = modifier
             .clip(RoundedCornerShape(NuvioTokens.Radius.sm))
             .background(if (selected) tokens.colors.surfaceCard else Color.Transparent)
-            .clickable(onClick = onClick)
+            .tvFocusRing().clickable(onClick = onClick)
             .padding(vertical = NuvioTokens.Space.s6),
         contentAlignment = Alignment.Center,
     ) {
@@ -610,7 +632,7 @@ private fun PanelChannelRow(channel: LiveChannel, now: EpgProgram?, nowMs: Long,
             .clip(shape)
             .background(if (playing) tokens.colors.accent.copy(alpha = 0.22f) else tokens.colors.surface)
             .border(if (playing) 1.5.dp else 0.dp, if (playing) tokens.colors.accent else Color.Transparent, shape)
-            .clickable(onClick = onClick)
+            .tvFocusRing().clickable(onClick = onClick)
             .padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
@@ -719,7 +741,7 @@ private fun MiniGuideRow(
             modifier = Modifier.width(MiniChannelWidth).fillMaxHeight().clip(shape)
                 .background(tokens.colors.surface)
                 .border(if (playing) 1.5.dp else 0.dp, if (playing) tokens.colors.accent else Color.Transparent, shape)
-                .clickable(onClick = onChannel),
+                .tvFocusRing().clickable(onClick = onChannel),
             contentAlignment = Alignment.Center,
         ) {
             ChannelLogo(channel, width = MiniChannelWidth - 8.dp, height = MiniRowHeight - 12.dp)
@@ -738,7 +760,7 @@ private fun MiniGuideRow(
                         modifier = Modifier.offset(x = x).width(w).fillMaxHeight().clip(shape)
                             .background(if (live) tokens.colors.accent.copy(alpha = 0.25f) else tokens.colors.surface)
                             .border(1.dp, if (live) tokens.colors.accent.copy(alpha = 0.45f) else Color.Transparent, shape)
-                            .clickable { onProgram(p) }
+                            .tvFocusRing().clickable { onProgram(p) }
                             .padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
                     ) {
                         Column {

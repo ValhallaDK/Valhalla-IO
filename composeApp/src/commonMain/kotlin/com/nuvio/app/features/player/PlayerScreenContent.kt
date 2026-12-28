@@ -1,5 +1,15 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import com.nuvio.app.core.ui.isTvNavigationKey
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -79,6 +89,8 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
     val isLoadingAddonSubtitles by SubtitleRepository.isLoading.collectAsStateWithLifecycle()
 
     val runtime = remember { PlayerScreenRuntime(args) }
+    val television = LocalTvRemoteMode.current
+    var wakeKey by remember { mutableStateOf<Key?>(null) }
     runtime.args = args
     runtime.liveSubtitleAppearance = if (runtime.usesLiveSubtitleAppearance) {
         LiveTvPreferences.subtitleAppearance.collectAsStateWithLifecycle(
@@ -108,7 +120,32 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
     BoxWithConstraints(
         modifier = args.modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .onPreviewKeyEvent { event ->
+                if (!television || !event.key.isTvNavigationKey()) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyUp && wakeKey == event.key) {
+                    wakeKey = null
+                    return@onPreviewKeyEvent true
+                }
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (wakeKey == event.key) return@onPreviewKeyEvent true
+                if (runtime.playerControlsLocked) {
+                    if (event.key == Key.DirectionCenter || event.key == Key.Enter) {
+                        runtime.unlockPlayerControls()
+                    } else {
+                        runtime.lockedOverlayVisible = true
+                    }
+                    wakeKey = event.key
+                    return@onPreviewKeyEvent true
+                }
+                if (runtime.isPanelOpen || runtime.showChaptersPanel || runtime.tvLivePanelOpen) return@onPreviewKeyEvent false
+                runtime.controlsActivityTick += 1
+                if (!runtime.controlsVisible) {
+                    runtime.controlsVisible = true
+                    wakeKey = event.key
+                    true
+                } else false
+            },
     ) {
         val density = LocalDensity.current
         val horizontalSafePadding = playerHorizontalSafePadding()

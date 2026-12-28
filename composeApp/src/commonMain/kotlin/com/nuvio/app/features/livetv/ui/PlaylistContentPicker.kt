@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -509,7 +511,7 @@ private fun PlaylistPriorityPicker(
 @Composable
 private fun ContentPickerRow(title: String, subtitle: String, state: ToggleableState, enabled: Boolean = true, onToggle: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().triStateToggleable(state = state, enabled = enabled, role = Role.Checkbox, onClick = onToggle)
+        modifier = Modifier.fillMaxWidth().tvFocusRing().triStateToggleable(state = state, enabled = enabled, role = Role.Checkbox, onClick = onToggle)
             .padding(vertical = 5.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),

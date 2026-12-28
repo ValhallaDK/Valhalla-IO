@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.home
 
+import com.nuvio.app.core.ui.tvFocusRing
+
 import nuvio.composeapp.generated.resources.home_rows_vod_continue_hint
 import nuvio.composeapp.generated.resources.home_rows_vod_continue_title
 import androidx.compose.foundation.clickable
@@ -529,8 +531,8 @@ private fun ChoiceRow(title: String, detail: String?, more: Boolean, selected: B
     val tokens = MaterialTheme.nuvio
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .then(if (selected == null) Modifier.clickable(enabled = enabled, onClick = onClick)
-                else Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick))
+            .then(if (selected == null) Modifier.tvFocusRing().clickable(enabled = enabled, onClick = onClick)
+                else Modifier.tvFocusRing().selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick))
             .padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
@@ -567,7 +569,7 @@ private fun OptionChips(title: String, options: List<Pair<String, String>>, sele
 private fun SwitchRow(title: String, detail: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     val tokens = MaterialTheme.nuvio
     Row(
-        Modifier.fillMaxWidth().clickable { onChange(!checked) }
+        Modifier.fillMaxWidth().tvFocusRing().clickable { onChange(!checked) }
             .padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),

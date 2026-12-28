@@ -275,6 +275,7 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
         matchCenterEnabled = !LiveTvPlayback.isCatchup(activeSourceUrl) && !LiveTvPlayback.isRecording(activeSourceUrl) &&
             !LiveTvPlayback.isSportsClip(activeSourceUrl),
         onPanelOpened = { controlsVisible = false },
+        onPanelVisibilityChanged = { tvLivePanelOpen = it },
         onSwitch = { channel, nowTitle -> switchLiveChannel(channel, nowTitle) },
         onReturnToGuide = args.onReturnToLiveTvGuide?.let { returnToGuide ->
             {

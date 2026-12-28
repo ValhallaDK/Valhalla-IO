@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.network.NetworkStatusRepository
@@ -501,6 +503,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
 
 @Composable
 private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
+    val television = LocalTvRemoteMode.current
     val folded = LocalFold.current != null
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -546,7 +549,7 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         ) {
             return@LaunchedEffect
         }
-        delay(if (folded) 5000 else 3500)
+        delay(if (television) 12_000L else if (folded) 5_000L else 3_500L)
         controlsVisible = false
     }
 

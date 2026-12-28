@@ -1,5 +1,9 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.CompositionLocalProvider
+
 import com.nuvio.app.features.player.skip.creditsStartSeconds
 import androidx.compose.runtime.setValue
 import com.nuvio.app.features.tracking.TrackingScrobbleCoordinator
@@ -147,9 +151,15 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
     val videoModifier = if (fold != null) Modifier.fillMaxWidth().height(fold.top) else Modifier.fillMaxSize()
     val panelModifier = if (fold != null) Modifier.fillMaxSize().padding(top = fold.bottom) else Modifier.fillMaxSize()
     val playbackGesturesEnabled = initialLoadCompleted && errorMessage == null
+    val television = LocalTvRemoteMode.current
     val keyFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(keyFocusRequester) {
-        keyFocusRequester.requestFocus()
+    val tvSurfaceFocus = television && (!controlsVisible || playerControlsLocked) && !isPanelOpen && !showChaptersPanel && !tvLivePanelOpen
+    LaunchedEffect(keyFocusRequester, tvSurfaceFocus) {
+        if (!television) keyFocusRequester.requestFocus()
+        else if (tvSurfaceFocus) {
+            withFrameNanos { }
+            runCatching { keyFocusRequester.requestFocus() }
+        }
     }
 
     BindAutoSyncRuntimeEffects() // AutoSync hook
@@ -161,6 +171,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
             .clipToBounds()
             .onSizeChanged { layoutSize = it }
             .onKeyEvent { event ->
+                if (television) return@onKeyEvent false
                 if (event.type != KeyEventType.KeyDown || playerControlsLocked) return@onKeyEvent false
                 when {
                     event.key == Key.Spacebar -> togglePlayback()
@@ -173,7 +184,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 true
             }
             .focusRequester(keyFocusRequester)
-            .focusable()
+            .focusable(enabled = !television || tvSurfaceFocus)
             .playerSurfaceTapGestures(
                 layoutSize = layoutSize,
                 playbackGesturesEnabled = playbackGesturesEnabled,
@@ -435,6 +446,15 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
         enter = fadeIn(),
         exit = fadeOut(),
     ) {
+        val television = LocalTvRemoteMode.current
+        val primaryFocus = remember { FocusRequester() }
+        LaunchedEffect(television, controlsVisible, isPanelOpen, showChaptersPanel, tvLivePanelOpen) {
+            if (television && controlsVisible && !isPanelOpen && !tvLivePanelOpen) {
+                withFrameNanos { }
+                runCatching { primaryFocus.requestFocus() }
+            }
+        }
+        CompositionLocalProvider(LocalTvPlayerPrimaryFocus provides if (television) primaryFocus else null) {
         PlayerControlsShell(
             title = liveTitleOr(title),
             streamTitle = activeStreamTitle,
@@ -587,6 +607,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                 controlsActivityTick += 1
             },
         )
+        }
     }
     AnimatedVisibility(
         visible = folded && playerControlsLocked && !isInPip,

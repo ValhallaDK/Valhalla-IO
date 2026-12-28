@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -133,9 +135,9 @@ internal fun PlaylistDropdown(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(NuvioTokens.Radius.md))
                 .background(tokens.colors.surface)
-                .then(if (onRename != null && editable != null) Modifier.combinedClickable(
+                .then(if (onRename != null && editable != null) Modifier.tvFocusRing().combinedClickable(
                     onClick = { menuOpen = true }, onLongClick = ::rename,
-                ) else Modifier.clickable { menuOpen = true })
+                ) else Modifier.tvFocusRing().clickable { menuOpen = true })
                 .padding(horizontal = if (compact) NuvioTokens.Space.s8 else NuvioTokens.Space.s12, vertical = if (compact) NuvioTokens.Space.s6 else NuvioTokens.Space.s10),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (compact) NuvioTokens.Space.s2 else NuvioTokens.Space.s8),
@@ -177,7 +179,7 @@ private fun HiddenPlaylistItem(item: HiddenPlaylist, onClick: (() -> Unit)?) {
             .fillMaxWidth()
             .padding(horizontal = NuvioTokens.Space.s8)
             .clip(tokens.shapes.compactCard)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.tvFocusRing().clickable(onClick = onClick) else Modifier)
             .padding(NuvioTokens.Space.s12),
     ) {
         Text(

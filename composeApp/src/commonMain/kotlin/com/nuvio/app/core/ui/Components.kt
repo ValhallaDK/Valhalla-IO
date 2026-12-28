@@ -262,7 +262,7 @@ fun NuvioActionLabel(
         text = text,
         modifier = modifier.then(
             if (onClick != null) {
-                Modifier.clickable(onClick = onClick)
+                Modifier.tvFocusRing().clickable(onClick = onClick)
             } else {
                 Modifier
             }
@@ -315,7 +315,7 @@ fun NuvioBackButton(
             .size(buttonSize)
             .clip(shape)
             .background(containerColor)
-            .clickable(onClick = onClick),
+            .tvFocusRing().clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -337,7 +337,7 @@ fun NuvioPrimaryButton(
     val tokens = MaterialTheme.nuvio
     Button(
         onClick = onClick,
-        modifier = modifier
+        modifier = modifier.tvFocusRing()
             .fillMaxWidth()
             .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4),
         enabled = enabled,

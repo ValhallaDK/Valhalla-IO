@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.core.ui.tvFocusRing
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.offset
@@ -549,7 +551,7 @@ private fun GroupCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTokens.Radius.xl))
             .background(tokens.colors.surface)
-            .combinedClickable(onClick = onToggle, onLongClick = onLongClick)
+            .tvFocusRing().combinedClickable(onClick = onToggle, onLongClick = onLongClick)
             .padding(NuvioTokens.Space.s12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
@@ -608,7 +610,7 @@ private fun GroupCard(
                 imageVector = Icons.Filled.StarBorder,
                 contentDescription = stringResource(Res.string.livetv_ui_pick_favorites),
                 tint = tokens.colors.textMuted,
-                modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onPickFavorites).padding(6.dp),
+                modifier = Modifier.size(36.dp).clip(CircleShape).tvFocusRing().clickable(onClick = onPickFavorites).padding(6.dp),
             )
         }
         if (!group.locked) {
@@ -631,7 +633,7 @@ private fun PinnedGroupBar(group: ChannelGroup, onClose: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTokens.Radius.lg))
             .background(tokens.colors.surface)
-            .clickable(onClick = onClose)
+            .tvFocusRing().clickable(onClick = onClose)
             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
@@ -719,7 +721,7 @@ internal fun ChannelRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTokens.Radius.xl))
             .background(tokens.colors.surface)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .tvFocusRing().combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
@@ -920,7 +922,7 @@ private class HeaderAction(
 private fun HeaderButton(a: HeaderAction, modifier: Modifier = Modifier) {
     val tokens = MaterialTheme.nuvio
     Column(
-        modifier = modifier.heightIn(min = 52.dp).clickable(onClick = a.onClick).padding(vertical = NuvioTokens.Space.s4),
+        modifier = modifier.heightIn(min = 52.dp).tvFocusRing().clickable(onClick = a.onClick).padding(vertical = NuvioTokens.Space.s4),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

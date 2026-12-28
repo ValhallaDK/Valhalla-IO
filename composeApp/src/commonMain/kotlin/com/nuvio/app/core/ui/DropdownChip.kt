@@ -60,7 +60,7 @@ fun NuvioDropdownChip(
             .background(tokens.colors.surface)
             .then(
                 if (enabled) {
-                    Modifier.clickable { isSheetVisible = true }
+                    Modifier.tvFocusRing().clickable { isSheetVisible = true }
                 } else {
                     Modifier
                 },
