@@ -2471,6 +2471,8 @@ internal open class LiveTvPreferencesStore {
         hideLive: Set<String>,
         showVod: Set<String>,
         hideVod: Set<String>,
+        prioritizedLiveOrder: List<String>? = null,
+        prioritizedVodOrder: List<String>? = null,
     ): Boolean {
         var applied = false
         edit { p ->
@@ -2480,6 +2482,18 @@ internal open class LiveTvPreferencesStore {
             val vod = p.strSet(my(LiveTvKeys.vodHiddenCategories)) ?: emptySet()
             p[my(LiveTvKeys.hiddenGroups)] = (live - showLive) + hideLive
             p[my(LiveTvKeys.vodHiddenCategories)] = (vod - showVod) + hideVod
+            if (prioritizedLiveOrder != null) {
+                val key = my(LiveTvKeys.groupOrder)
+                val existing = LiveTvCodec.decodeStringList(p.str(key))
+                p[key] = LiveTvCodec.encodeStringList((prioritizedLiveOrder + existing).distinct())
+                // Exactly as Manage groups: select custom sort so the saved order takes effect.
+                p[LiveTvKeys.groupSort] = "custom"
+            }
+            if (prioritizedVodOrder != null) {
+                val key = my(LiveTvKeys.vodGroupOrder)
+                val existing = LiveTvCodec.decodeStringList(p.str(key))
+                p[key] = LiveTvCodec.encodeStringList((prioritizedVodOrder + existing).distinct())
+            }
             applied = true
         }
         return applied

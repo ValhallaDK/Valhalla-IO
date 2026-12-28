@@ -116,3 +116,29 @@ internal data class PlaylistContentSelection(
     fun category(item: PlaylistContentCategory, visible: Boolean) =
         copy(categories = categories + (item.key to visible))
 }
+
+/**
+ * Move the chosen groups to the first slots of this playlist/type, without moving any other
+ * playlist's groups or disturbing the remaining categories' relative order. Include previously
+ * unranked categories so the existing custom sort cannot insert them above a selected group.
+ */
+internal fun prioritizePlaylistGroups(
+    currentOrder: List<String>,
+    playlistIds: Set<String>,
+    prioritized: List<String>,
+): List<String> {
+    val full = (currentOrder + playlistIds).distinct()
+    val first = prioritized.filter { it in playlistIds }.distinct()
+    if (first.isEmpty()) return currentOrder
+    val firstSet = first.toHashSet()
+    val ordered = (first + full.filter { it in playlistIds && it !in firstSet }).iterator()
+    return full.map { if (it in playlistIds) ordered.next() else it }
+}
+
+/** Swap two already-picked keys; all other types/items keep their own relative order. */
+internal fun swapPlaylistPriority(keys: List<String>, first: String, second: String): List<String> {
+    val i = keys.indexOf(first)
+    val j = keys.indexOf(second)
+    if (i < 0 || j < 0 || i == j) return keys
+    return keys.toMutableList().apply { this[i] = second; this[j] = first }
+}

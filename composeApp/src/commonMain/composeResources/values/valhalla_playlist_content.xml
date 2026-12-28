@@ -18,4 +18,15 @@
     <string name="valhalla_playlist_hint">Deselect all, then select the countries you want. Fine-tune individual categories next. Unselected groups are hidden, not deleted.</string>
     <string name="valhalla_playlist_count">%1$d of %2$d categories selected</string>
     <string name="valhalla_playlist_other">Other / unknown country</string>
+    <string name="valhalla_playlist_next">Next</string>
+    <string name="valhalla_playlist_prioritize">Prioritize categories</string>
+    <string name="valhalla_playlist_priority_hint">Tap the categories you want first. Use the arrows to adjust their order, independently for TV, movies and series. Save without selecting to keep the current order.</string>
+    <string name="valhalla_playlist_priority_count">%1$d prioritized</string>
+    <string name="valhalla_playlist_priority_clear">Clear priority</string>
+    <string name="valhalla_playlist_priority_up">Move up</string>
+    <string name="valhalla_playlist_priority_down">Move down</string>
+    <string name="valhalla_playlist_priority_remove">Remove priority</string>
+    <string name="valhalla_playlist_priority_more">Choose categories to move to the top</string>
+    <string name="valhalla_playlist_saving">Saving…</string>
+    <string name="valhalla_playlist_save_failed">Could not save your choices. Please try again.</string>
 </resources>

@@ -18,4 +18,15 @@
     <string name="valhalla_playlist_hint">Fravælg alle, vælg de ønskede lande, og finjuster kategorierne. Fravalgte grupper skjules, ikke slettes.</string>
     <string name="valhalla_playlist_count">%1$d af %2$d kategorier valgt</string>
     <string name="valhalla_playlist_other">Andre / ukendt land</string>
+    <string name="valhalla_playlist_next">Næste</string>
+    <string name="valhalla_playlist_prioritize">Prioritér kategorier</string>
+    <string name="valhalla_playlist_priority_hint">Vælg de kategorier, du vil have først. Brug pilene til at ændre rækkefølgen separat for TV, film og serier. Gem uden at vælge for at beholde den nuværende rækkefølge.</string>
+    <string name="valhalla_playlist_priority_count">%1$d prioriteret</string>
+    <string name="valhalla_playlist_priority_clear">Ryd valg</string>
+    <string name="valhalla_playlist_priority_up">Flyt op</string>
+    <string name="valhalla_playlist_priority_down">Flyt ned</string>
+    <string name="valhalla_playlist_priority_remove">Fjern prioritering</string>
+    <string name="valhalla_playlist_priority_more">Vælg kategorier, der skal øverst</string>
+    <string name="valhalla_playlist_saving">Gemmer…</string>
+    <string name="valhalla_playlist_save_failed">Kunne ikke gemme dine valg. Prøv igen.</string>
 </resources>
