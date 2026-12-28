@@ -56,6 +56,13 @@ val requestedTaskNames = gradle.startParameter.taskNames.map { it.substringAfter
 val buildsReleaseApks = requestedTaskNames.any {
     it.startsWith("assemble", ignoreCase = true) && it.endsWith("Release", ignoreCase = true)
 }
+// Optional smaller standalone debug installer, containing both ARM architectures.
+// Modern ARM phones and 32-bit/64-bit Android TV boxes use the same APK.
+// The default build still contains all four ABIs, including Intel Chromebooks.
+val valhallaDebugArmInstaller = providers.gradleProperty("valhalla.debugArmInstaller").orNull == "true" &&
+    requestedTaskNames.any {
+        it.startsWith("assemble", ignoreCase = true) && it.endsWith("Debug", ignoreCase = true)
+    } && !buildsReleaseApks
 
 android {
     namespace = "com.nuvio.android"
@@ -81,6 +88,11 @@ android {
         versionCode = releaseAppVersionCode
         versionName = releaseAppVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        if (valhallaDebugArmInstaller) {
+            ndk {
+                abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            }
+        }
     }
 
     flavorDimensions += "distribution"
