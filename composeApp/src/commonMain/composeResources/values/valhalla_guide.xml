@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="valhalla_guide_categories">Categories</string>
+    <string name="valhalla_guide_search_categories">Search categories</string>
+    <string name="valhalla_guide_no_categories">No matching categories</string>
+</resources>

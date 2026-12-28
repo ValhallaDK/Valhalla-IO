@@ -1,8 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
 import nuvio.composeapp.generated.resources.livetv_guide_filtered
-import com.nuvio.app.features.player.languageLabelResForCode
-import androidx.compose.material.icons.outlined.FilterAlt
 import com.nuvio.app.features.livetv.record.matchesGuideAiring
 import com.nuvio.app.features.livetv.record.optionalGuideDetails
 import com.nuvio.app.features.livetv.model.descriptionText
@@ -31,6 +29,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,15 +49,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -71,7 +74,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -81,8 +88,8 @@ import com.nuvio.app.core.ui.Chip
 import com.nuvio.app.core.ui.DialogButton
 import com.nuvio.app.core.ui.DialogButtonStyle
 import com.nuvio.app.core.ui.DialogButtons
+import com.nuvio.app.core.ui.DialogOption
 import com.nuvio.app.core.ui.DialogSurface
-import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
@@ -115,6 +122,10 @@ import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_guide_check_action
 import nuvio.composeapp.generated.resources.action_close
+import nuvio.composeapp.generated.resources.action_back
+import nuvio.composeapp.generated.resources.valhalla_guide_categories
+import nuvio.composeapp.generated.resources.valhalla_guide_search_categories
+import nuvio.composeapp.generated.resources.valhalla_guide_no_categories
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.livetv_guide
 import nuvio.composeapp.generated.resources.livetv_guide_all
@@ -144,11 +155,25 @@ import nuvio.composeapp.generated.resources.livetv_watch_from_start
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val ChannelColumnWidth = 92.dp
+private val PortraitChannelColumnWidth = 92.dp
+private val WideChannelColumnWidth = 144.dp
 private val RowGap = 6.dp
 private val HourWidth = 240.dp
 private const val HOUR_MS = 60L * 60L * 1000L
 private const val SLOT_MS = 30L * 60L * 1000L
+
+/** Match the Valhalla gold branding while keeping the selected theme's surfaces. */
+@Composable
+private fun guideAccentColor(): Color =
+    if (MaterialTheme.nuvio.colors.background.luminance() > 0.5f) Color(0xFF775021) else Color(0xFFE2BD74)
+
+internal fun compactGuideRowHeight(wideGuide: Boolean, detailed: Boolean, compact: Boolean, twoLineNames: Boolean): Dp = when {
+    detailed -> 88.dp
+    wideGuide && twoLineNames -> 56.dp
+    wideGuide -> 48.dp
+    compact && !twoLineNames -> 52.dp
+    else -> 64.dp
+}
 
 /**
  * The TV guide: a time grid, channels down the side, hours across. Tap a show for its details,
@@ -164,7 +189,29 @@ fun LiveTvGuideScreen(
     /** Find in Nuvio: the show's movie or series page ("movie"/"series", TMDB id, name). */
     onOpenTitle: ((type: String, tmdbId: Int, title: String) -> Unit)? = null,
 ) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        LiveTvGuideContent(
+            onBack = onBack,
+            onPlayChannel = onPlayChannel,
+            onPlayCatchup = onPlayCatchup,
+            onOpenTitle = onOpenTitle,
+            wideGuide = maxWidth >= 500.dp && maxWidth > maxHeight,
+        )
+    }
+}
+
+@Composable
+private fun LiveTvGuideContent(
+    onBack: () -> Unit,
+    onPlayChannel: (LiveChannel, String?) -> Unit,
+    onPlayCatchup: (LiveChannel, EpgProgram) -> Unit,
+    onOpenTitle: ((String, Int, String) -> Unit)?,
+    wideGuide: Boolean,
+) {
     val tokens = MaterialTheme.nuvio
+    val channelColumnWidth = if (wideGuide) WideChannelColumnWidth else PortraitChannelColumnWidth
+    val rulerHeight = if (wideGuide) 32.dp else 34.dp
+    val rowGap = if (wideGuide) 3.dp else RowGap
     val state by remember {
         LiveTvRepository.ensureLoaded()
         LiveTvViewState.list
@@ -202,6 +249,7 @@ fun LiveTvGuideScreen(
         if (settings.rememberLastGroup) LiveTvPreferences.setLastGroup(id)
     }
     val selected = sections.firstOrNull { it.group.id == selectedGroupId } ?: sections.firstOrNull()
+    var showCategories by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     // Back from search: closes it, back to the group you were in (not out of Live TV).
@@ -381,13 +429,13 @@ fun LiveTvGuideScreen(
     var jumpedToNow by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!jumpedToNow) { jumpedToNow = true; jumpToNow() } }
 
-    LaunchedEffect(channels, gridStart, gridEnd, generation, now / HOUR_MS) {
+    LaunchedEffect(channels, gridStart, gridEnd, generation, now / HOUR_MS, channelColumnWidth) {
         snapshotFlow {
             val rows = listState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
                 channels.getOrNull(info.index)?.takeIf { it.key == info.key }
             }
             val offset = (hScroll.value / pxPerMs()).toLong()
-            val width = (listState.layoutInfo.viewportSize.width - with(density) { ChannelColumnWidth.toPx() }).coerceAtLeast(0f)
+            val width = (listState.layoutInfo.viewportSize.width - with(density) { channelColumnWidth.toPx() }).coerceAtLeast(0f)
             Triple(rows, (gridStart + offset) to minOf(gridEnd, gridStart + offset + (width / pxPerMs()).toLong()),
                 hScroll.isScrollInProgress || listState.isScrollInProgress || !jumpedToNow)
         }.distinctUntilChanged().collectLatest { (visible, window, moving) ->
@@ -417,61 +465,75 @@ fun LiveTvGuideScreen(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
-        NuvioScreenHeader(
-            title = stringResource(Res.string.livetv_guide),
-            topPadding = MaterialTheme.nuvio.spacing.screenTop,
-            onBack = onBack,
-            modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
-            actions = {
-                GuideRoundButton(
-                    icon = if (searching) Icons.Filled.Close else Icons.Filled.Search,
-                    description = stringResource(Res.string.livetv_search_hint),
-                    onClick = { searching = !searching; if (!searching) query = "" },
-                )
-                Spacer(Modifier.width(NuvioTokens.Space.s8))
-                GuideRoundButton(
-                    icon = Icons.Filled.Tune,
-                    description = stringResource(Res.string.livetv_guide_filters),
-                    onClick = { showFilters = true },
-                    active = languageActive || coverageActive,
-                )
-                Spacer(Modifier.width(NuvioTokens.Space.s8))
-                GuideRoundButton(icon = Icons.Filled.Schedule, description = stringResource(Res.string.livetv_guide_now), onClick = ::jumpToNow)
-            },
-        )
-        AnimatedVisibility(visible = searching) {
-            NuvioInputField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = stringResource(Res.string.livetv_search_hint),
-                modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s4),
-            )
-        }
+    val allTitle = stringResource(Res.string.livetv_guide_all)
+    val categoryTitle = stringResource(Res.string.valhalla_guide_categories)
+    val activeGroupId = if (selectedGroupId == ChannelGroup.ALL) ChannelGroup.ALL else selected?.group?.id
+    val activeGroupTitle = if (activeGroupId == ChannelGroup.ALL) allTitle else selected?.group?.title ?: categoryTitle
+    val groupOptions = remember(sections, allowAll, allTitle) {
+        (if (allowAll) listOf(ChannelGroup(ChannelGroup.ALL, allTitle, 0, special = true)) else emptyList()) +
+            sections.map { it.group }.distinctBy { it.id }.filterNot { it.id == ChannelGroup.ALL }
+    }
+
+    Column(modifier = Modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
+        // One compact toolbar: the full group list is composed only on demand.
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s6),
-            horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
+            modifier = Modifier.fillMaxWidth().height(if (wideGuide) 46.dp else 52.dp)
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val searchingNow = searching && query.isNotBlank()
-            if (searching) {
-                SearchPill(stringResource(Res.string.livetv_guide_search_channels), selected = !searchShows) { searchShows = false }
-                SearchPill(stringResource(Res.string.livetv_guide_search_shows), selected = searchShows) { searchShows = true }
+            GuideRoundButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                description = stringResource(Res.string.action_back),
+                onClick = { if (searching) { searching = false; query = "" } else onBack() },
+            )
+            if (wideGuide) {
+                Text(
+                    text = stringResource(Res.string.livetv_guide),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = tokens.colors.textPrimary,
+                    maxLines = 1,
+                    modifier = Modifier.padding(end = 4.dp),
+                )
             }
-            // Channel filters on: a small tag first (tap to change them), so filtered-out channels don't look missing.
-            if (!searching && (languageActive || coverageActive)) {
-                val tagText = if (!coverageActive && language != null) languageLabelResForCode(language)?.let { stringResource(it) } ?: language
-                    else stringResource(Res.string.livetv_guide_filtered)
-                GuideFilteredTag(tagText) { showFilters = true }
-            }
-            if (!searching) sections.forEach { s ->
-                GroupPill(s.group, showCount = settings.showGroupCounts, selected = !searchingNow && selected?.group?.id == s.group.id && selectedGroupId != ChannelGroup.ALL) {
-                    selectGroup(s.group.id); searching = false; query = ""
+            GuideCategoryButton(
+                title = activeGroupTitle,
+                description = categoryTitle,
+                onClick = { showCategories = true },
+                modifier = Modifier.weight(1f),
+            )
+            GuideRoundButton(
+                icon = if (searching) Icons.Filled.Close else Icons.Filled.Search,
+                description = if (searching) stringResource(Res.string.action_close) else stringResource(Res.string.livetv_search_hint),
+                onClick = { searching = !searching; if (!searching) query = "" },
+                active = searching,
+            )
+            GuideRoundButton(
+                icon = Icons.Filled.Tune,
+                description = if (languageActive || coverageActive) stringResource(Res.string.livetv_guide_filtered)
+                    else stringResource(Res.string.livetv_guide_filters),
+                onClick = { showFilters = true },
+                active = languageActive || coverageActive,
+            )
+            GuideRoundButton(icon = Icons.Filled.Schedule, description = stringResource(Res.string.livetv_guide_now), onClick = ::jumpToNow)
+        }
+        AnimatedVisibility(visible = searching) {
+            Column {
+                NuvioInputField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = stringResource(Res.string.livetv_search_hint),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SearchPill(stringResource(Res.string.livetv_guide_search_channels), selected = !searchShows) { searchShows = false }
+                    SearchPill(stringResource(Res.string.livetv_guide_search_shows), selected = searchShows) { searchShows = true }
                 }
             }
-            if (!searching && allowAll) GroupPill(
-                ChannelGroup(ChannelGroup.ALL, stringResource(Res.string.livetv_guide_all), 0, special = true),
-                selected = !searchingNow && selectedGroupId == ChannelGroup.ALL,
-            ) { selectGroup(ChannelGroup.ALL); searching = false; query = "" }
         }
         if (searching && searchShows) {
             GuideShowResults(
@@ -485,8 +547,8 @@ fun LiveTvGuideScreen(
             )
         } else {
         // Time ruler, with the playlist menu in the corner above the channel column.
-        Row(modifier = Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.width(ChannelColumnWidth).padding(start = NuvioTokens.Space.s8, end = NuvioTokens.Space.s4)) {
+        Row(modifier = Modifier.fillMaxWidth().height(rulerHeight), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.width(channelColumnWidth).padding(start = NuvioTokens.Space.s8, end = NuvioTokens.Space.s4)) {
                 PlaylistDropdown(
                     choices = playlistChoices,
                     selectedId = playlistId,
@@ -508,7 +570,7 @@ fun LiveTvGuideScreen(
                         Text(
                             text = formatClock(t),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (current) tokens.colors.textPrimary else tokens.colors.textMuted,
+                            color = if (current) guideAccentColor() else tokens.colors.textMuted,
                             fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 1,
                             modifier = Modifier.width(HourWidth / 2).padding(start = NuvioTokens.Space.s6),
@@ -516,14 +578,14 @@ fun LiveTvGuideScreen(
                         t += SLOT_MS
                     }
                 }
-                NowLine(gridStart, now, ::pxPerMs, height = 34.dp)
+                NowLine(gridStart, now, ::pxPerMs, height = rulerHeight)
             }
         }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(RowGap),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = NuvioTokens.Space.s2, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
+            verticalArrangement = Arrangement.spacedBy(rowGap),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 2.dp, bottom = nuvioSafeBottomPadding(if (wideGuide) 4.dp else 12.dp)),
         ) {
             if (channels.isEmpty() && (languageActive || coverageActive)) {
                 item {
@@ -551,9 +613,11 @@ fun LiveTvGuideScreen(
                 GuideRow(
                     channel = channel,
                     quality = quality,
+                    wideGuide = wideGuide,
+                    channelColumnWidth = channelColumnWidth,
                     isFavorite = channel.key in state.favoriteKeys,
                     programs = display,
-                loaded = channel.key in cachedPrograms,
+                    loaded = channel.key in cachedPrograms,
                     gridStart = gridStart,
                     gridEnd = gridEnd,
                     now = now,
@@ -567,6 +631,22 @@ fun LiveTvGuideScreen(
         }
     }
 
+    if (showCategories) {
+        GuideCategoryPicker(
+            groups = groupOptions,
+            selectedId = activeGroupId,
+            showCount = settings.showGroupCounts,
+            wideGuide = wideGuide,
+            onDismiss = { showCategories = false },
+            onSelect = { id ->
+                if (activeGroupId != id || searching) scope.launch { listState.scrollToItem(0) }
+                selectGroup(id)
+                searching = false
+                query = ""
+                showCategories = false
+            },
+        )
+    }
     if (showFilters) {
         GuideFiltersDialog(languagesByKey, onDismiss = { showFilters = false })
     }
@@ -601,7 +681,7 @@ private fun NowLine(gridStart: Long, now: Long, pxPerMs: () -> Float, height: Dp
     val density = LocalDensity.current
     val x = with(density) { ((now - gridStart) * pxPerMs()).toDp() }
     if (x > 0.dp) {
-        Box(modifier = Modifier.offset(x = x).width(2.dp).height(height).background(MaterialTheme.nuvio.colors.accent))
+        Box(modifier = Modifier.offset(x = x).width(2.dp).height(height).background(guideAccentColor()))
     }
 }
 
@@ -609,6 +689,8 @@ private fun NowLine(gridStart: Long, now: Long, pxPerMs: () -> Float, height: Dp
 private fun GuideRow(
     channel: LiveChannel,
     quality: String?,
+    wideGuide: Boolean,
+    channelColumnWidth: Dp,
     isFavorite: Boolean,
     programs: List<EpgProgram>,
     loaded: Boolean,
@@ -623,26 +705,27 @@ private fun GuideRow(
     val tokens = MaterialTheme.nuvio
     val density = LocalDensity.current
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
-    val rowHeight = when {
-        settings.detailedGuideRows -> 88.dp
-        settings.compactRows && !settings.twoLineChannelNames -> 52.dp
-        else -> 64.dp
-    }
+    val rowHeight = compactGuideRowHeight(wideGuide, settings.detailedGuideRows, settings.compactRows, settings.twoLineChannelNames) * maxOf(1f, density.fontScale)
+    val shape = RoundedCornerShape(if (wideGuide) 5.dp else 8.dp)
+    val accent = guideAccentColor()
+    val compactLayout = wideGuide && !settings.detailedGuideRows
+    val cellGap = if (wideGuide) 3.dp else NuvioTokens.Space.s4
     Row(modifier = Modifier.fillMaxWidth().height(rowHeight)) {
         GuideChannelTile(
             channel = channel,
             settings = settings,
             quality = quality,
+            wideGuide = wideGuide,
             isFavorite = isFavorite,
             onPlay = onPlay,
-            modifier = Modifier.width(ChannelColumnWidth).fillMaxHeight().padding(start = NuvioTokens.Space.s8, end = NuvioTokens.Space.s6),
+            modifier = Modifier.width(channelColumnWidth).fillMaxHeight().padding(start = 4.dp, end = 4.dp),
         )
         Box(modifier = Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
             val totalWidth = with(density) { ((gridEnd - gridStart) * pxPerMs()).toDp() }
             Box(modifier = Modifier.width(totalWidth).fillMaxHeight()) {
                 if (loaded && programs.isEmpty()) {
                     Box(
-                        modifier = Modifier.fillMaxSize().padding(end = NuvioTokens.Space.s4).clip(RoundedCornerShape(NuvioTokens.Radius.lg)).background(tokens.colors.surface.copy(alpha = 0.6f)),
+                        modifier = Modifier.fillMaxSize().padding(end = cellGap).clip(shape).background(tokens.colors.surface.copy(alpha = 0.6f)),
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(stringResource(Res.string.livetv_guide_no_info), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(start = NuvioTokens.Space.s12))
@@ -654,9 +737,8 @@ private fun GuideRow(
                     pastGaps(programs, gridStart, minOf(now, gridEnd)).forEach { gap ->
                         if (!CatchupUrlBuilder.isAvailable(channel.catchup, gap.startMs, now)) return@forEach
                         val x = with(density) { ((gap.startMs - gridStart) * pxPerMs()).toDp() }
-                        val w = with(density) { ((gap.stopMs - gap.startMs) * pxPerMs()).toDp() } - NuvioTokens.Space.s4
+                        val w = with(density) { ((gap.stopMs - gap.startMs) * pxPerMs()).toDp() } - cellGap
                         if (w <= 0.dp) return@forEach
-                        val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
                         Box(
                             modifier = Modifier
                                 .offset(x = x)
@@ -680,23 +762,41 @@ private fun GuideRow(
                     val stop = p.stopMs.coerceAtMost(gridEnd)
                     if (stop <= start) return@forEach
                     val x = with(density) { ((start - gridStart) * pxPerMs()).toDp() }
-                    val w = with(density) { ((stop - start) * pxPerMs()).toDp() } - NuvioTokens.Space.s4
+                    val w = with(density) { ((stop - start) * pxPerMs()).toDp() } - cellGap
                     if (w <= 0.dp) return@forEach
                     val fromSchedule = p.eventScheduleEstimatedEnd != null
                     val live = !fromSchedule && p.isLive(now)
                     val replayable = !live && LiveTvCatchup.isReplayable(channel, p, now)
-                    val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
                     Box(
                         modifier = Modifier
                             .offset(x = x)
                             .width(w)
                             .fillMaxHeight()
                             .clip(shape)
-                            .background(if (live) tokens.colors.accent.copy(alpha = 0.22f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
-                            .border(1.dp, if (live) tokens.colors.accent.copy(alpha = 0.4f) else tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
+                            .background(if (live) accent.copy(alpha = 0.15f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
+                            .border(1.dp, if (live) accent.copy(alpha = 0.55f) else tokens.colors.textPrimary.copy(alpha = 0.08f), shape)
                             .clickable { onProgram(p) },
                     ) {
-                        Column(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6)) {
+                        // Keep the title of the current airing visible when its start is offscreen.
+                        // The progress bar still spans the true programme duration.
+                        val visibleLead = if (live) {
+                            val inset by remember(hScroll, x, w, density) {
+                                derivedStateOf {
+                                    with(density) {
+                                        (hScroll.value - x.toPx()).coerceIn(0f, (w.toPx() - 24.dp.toPx()).coerceAtLeast(0f)).toDp()
+                                    }
+                                }
+                            }
+                            inset
+                        } else 0.dp
+                        Column(
+                            modifier = Modifier.padding(
+                                start = visibleLead + 8.dp,
+                                end = 6.dp,
+                                top = if (compactLayout) 3.dp else 6.dp,
+                                bottom = if (compactLayout) 3.dp else 6.dp,
+                            ),
+                        ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
                                 if (replayable) {
                                     Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
@@ -704,8 +804,8 @@ private fun GuideRow(
                                 Text(
                                     text = localizedGuideTitle(p.title) +
                                         (p.episode?.takeIf { settings.showEpisodeNumbers }?.let { "  ·  $it" } ?: ""),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = tokens.colors.textPrimary,
+                                    style = if (compactLayout) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                                    color = if (!live && p.stopMs <= now) tokens.colors.textSecondary else tokens.colors.textPrimary,
                                     fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -717,11 +817,11 @@ private fun GuideRow(
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
-                            if (w > 50.dp && (!settings.compactRows || fromSchedule)) {
+                            if (w - visibleLead > 50.dp && (!settings.compactRows || fromSchedule)) {
                                 Text(
                                     text = when {
                                         fromSchedule -> stringResource(Res.string.livetv_guide_event_schedule)
-                                        w > 120.dp -> formatClock(p.startMs) + " – " + formatClock(p.stopMs)
+                                        w - visibleLead > 120.dp -> formatClock(p.startMs) + " – " + formatClock(p.stopMs)
                                         else -> formatClock(p.startMs)
                                     },
                                     style = MaterialTheme.typography.labelSmall,
@@ -734,8 +834,8 @@ private fun GuideRow(
                             NuvioProgressBar(
                                 progress = p.progress(now),
                                 height = NuvioTokens.Space.s3,
-                                fillColor = tokens.colors.accent,
-                                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = NuvioTokens.Space.s10, end = NuvioTokens.Space.s10, bottom = NuvioTokens.Space.s6),
+                                fillColor = accent,
+                                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = if (compactLayout) 3.dp else 6.dp),
                             )
                         }
                     }
@@ -752,6 +852,7 @@ private fun GuideChannelTile(
     channel: LiveChannel,
     settings: LiveTvSettings,
     quality: String?,
+    wideGuide: Boolean,
     isFavorite: Boolean,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
@@ -760,7 +861,8 @@ private fun GuideChannelTile(
     val showLogo = settings.phoneChannelLogos
     val showName = settings.phoneChannelNames
     val showNumber = settings.phoneChannelNumbers
-    val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
+    val sideBySide = wideGuide && showLogo && (showName || showNumber)
+    val shape = RoundedCornerShape(if (wideGuide) 5.dp else 8.dp)
     Box(modifier = modifier) {
         Column(
             modifier = Modifier
@@ -775,8 +877,47 @@ private fun GuideChannelTile(
             verticalArrangement = Arrangement.Center,
         ) {
             when {
-                // Only logos: the logo fills the tile.
+                // Use the wider column in landscape for a logo and readable channel label.
                 showLogo && !showName && !showNumber -> LogoFill(channel, Modifier.fillMaxSize())
+                sideBySide -> {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        LogoFill(channel, Modifier.width(38.dp).fillMaxHeight())
+                        Column(modifier = Modifier.weight(1f).padding(end = if (isFavorite) 10.dp else 0.dp), verticalArrangement = Arrangement.Center) {
+                            if (showName) Text(
+                                channel.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = tokens.colors.textPrimary,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = if (settings.twoLineChannelNames) 2 else 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (showNumber || quality != null) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    if (showNumber) Text(
+                                        channel.number.toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = tokens.colors.textMuted,
+                                        maxLines = 1,
+                                    )
+                                    quality?.let {
+                                        Text(
+                                            it, style = MaterialTheme.typography.labelSmall,
+                                            color = guideAccentColor(), fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 showLogo -> {
                     LogoFill(channel, Modifier.fillMaxWidth().weight(1f))
                     val line = listOfNotNull(
@@ -809,7 +950,7 @@ private fun GuideChannelTile(
                 }
             }
         }
-        if (quality != null) {
+        if (quality != null && !sideBySide) {
             Text(
                 quality,
                 modifier = Modifier.align(Alignment.TopStart).padding(NuvioTokens.Space.s3)
@@ -841,7 +982,7 @@ private fun LogoFill(channel: LiveChannel, modifier: Modifier) {
     }
 }
 
-/** A group in the guide's top row (its name as written in the playlist): filled with the theme colour when picked. */
+/** Compact choice pill for channel/programme search mode. */
 @Composable
 private fun GroupPill(group: ChannelGroup, selected: Boolean, showCount: Boolean = false, onClick: () -> Unit) {
     val tokens = MaterialTheme.nuvio
@@ -861,21 +1002,82 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, showCount: Boolean
     }
 }
 
+/** The guide keeps just the currently selected category in the toolbar. */
 @Composable
-private fun GuideFilteredTag(text: String, onClick: () -> Unit) {
+private fun GuideCategoryButton(title: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val tokens = MaterialTheme.nuvio
-    val shape = RoundedCornerShape(NuvioTokens.Radius.full)
-    Row(
-        modifier = Modifier
-            .clip(shape)
-            .background(tokens.colors.accent.copy(alpha = 0.16f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
-    ) {
-        Icon(Icons.Outlined.FilterAlt, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(14.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    val accent = guideAccentColor()
+    val shape = RoundedCornerShape(8.dp)
+    Box(modifier = modifier, contentAlignment = Alignment.CenterStart) {
+        Row(
+            modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth().height(38.dp)
+                .clip(shape)
+                .background(tokens.colors.surface)
+                .border(1.dp, accent.copy(alpha = 0.45f), shape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = "$description: $title" }
+                .padding(start = 10.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                title, color = tokens.colors.textPrimary,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+internal fun filterGuideGroups(groups: List<ChannelGroup>, query: String): List<ChannelGroup> =
+    if (query.isBlank()) groups else groups.filter { it.title.contains(query.trim(), ignoreCase = true) }
+
+/** Lazy, searchable group picker; no offscreen category chips are composed in the guide. */
+@Composable
+private fun GuideCategoryPicker(
+    groups: List<ChannelGroup>,
+    selectedId: String?,
+    showCount: Boolean,
+    wideGuide: Boolean,
+    onDismiss: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = remember(groups, query) { filterGuideGroups(groups, query) }
+    val groupListState = rememberLazyListState(initialFirstVisibleItemIndex = groups.indexOfFirst { it.id == selectedId }.coerceAtLeast(0))
+    LaunchedEffect(query, shown.size) {
+        if (shown.isNotEmpty()) groupListState.scrollToItem(
+            if (query.isBlank()) shown.indexOfFirst { it.id == selectedId }.coerceAtLeast(0) else 0
+        )
+    }
+    DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.valhalla_guide_categories)) {
+        NuvioInputField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = stringResource(Res.string.valhalla_guide_search_categories),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (shown.isEmpty()) {
+            GuideSearchNote(stringResource(Res.string.valhalla_guide_no_categories))
+        } else {
+            LazyColumn(
+                state = groupListState,
+                modifier = Modifier.fillMaxWidth().heightIn(max = if (wideGuide) 200.dp else 420.dp).weight(1f, fill = false),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                items(shown, key = { it.id }) { group ->
+                    DialogOption(
+                        text = if (showCount && group.id != ChannelGroup.ALL) "${group.title} · ${group.count}" else group.title,
+                        selected = group.id == selectedId,
+                        onClick = { onSelect(group.id) },
+                    )
+                }
+            }
+        }
+        // Platform dialog back and tap-outside dismiss without changing the current group.
     }
 }
 
@@ -962,12 +1164,14 @@ private fun GuideSearchNote(text: String) {
 private fun GuideRoundButton(icon: ImageVector, description: String, onClick: () -> Unit, active: Boolean = false) {
     val tokens = MaterialTheme.nuvio
     Box(
-        modifier = Modifier.size(38.dp).clip(CircleShape).background(tokens.colors.surface).clickable(onClick = onClick),
+        modifier = Modifier.size(40.dp).clip(CircleShape)
+            .background(if (active) guideAccentColor().copy(alpha = 0.14f) else tokens.colors.surface)
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             icon, contentDescription = description,
-            tint = if (active) tokens.colors.accent else tokens.colors.textPrimary,
+            tint = if (active) guideAccentColor() else tokens.colors.textPrimary,
             modifier = Modifier.size(NuvioTokens.Icon.md),
         )
     }
