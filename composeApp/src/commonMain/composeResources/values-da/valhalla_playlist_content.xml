@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="valhalla_playlist_choose_content">Vælg lande og kategorier</string>
+    <string name="valhalla_playlist_pick_later">Vælg senere</string>
+    <string name="valhalla_playlist_save_choices">Gem valg</string>
+    <string name="valhalla_playlist_countries">Lande</string>
+    <string name="valhalla_playlist_categories">Kategorier</string>
+    <string name="valhalla_playlist_all">Alle</string>
+    <string name="valhalla_playlist_live">TV-kanaler</string>
+    <string name="valhalla_playlist_movies">Film</string>
+    <string name="valhalla_playlist_series">Serier</string>
+    <string name="valhalla_playlist_select_all">Vælg alle</string>
+    <string name="valhalla_playlist_select_none">Fravælg alle</string>
+    <string name="valhalla_playlist_search">Søg lande eller kategorier</string>
+    <string name="valhalla_playlist_loading">Indlæser indhold – flere kategorier vises løbende.</string>
+    <string name="valhalla_playlist_empty">Der er endnu ikke fundet kategorier til playlisten.</string>
+    <string name="valhalla_playlist_no_matches">Ingen resultater</string>
+    <string name="valhalla_playlist_hint">Fravælg alle, vælg de ønskede lande, og finjuster kategorierne. Fravalgte grupper skjules, ikke slettes.</string>
+    <string name="valhalla_playlist_count">%1$d af %2$d kategorier valgt</string>
+    <string name="valhalla_playlist_other">Andre / ukendt land</string>
+</resources>

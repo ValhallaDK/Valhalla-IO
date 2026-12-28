@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="valhalla_playlist_choose_content">Choose countries and categories</string>
+    <string name="valhalla_playlist_pick_later">Choose later</string>
+    <string name="valhalla_playlist_save_choices">Save choices</string>
+    <string name="valhalla_playlist_countries">Countries</string>
+    <string name="valhalla_playlist_categories">Categories</string>
+    <string name="valhalla_playlist_all">All</string>
+    <string name="valhalla_playlist_live">Live TV</string>
+    <string name="valhalla_playlist_movies">Movies</string>
+    <string name="valhalla_playlist_series">Series</string>
+    <string name="valhalla_playlist_select_all">Select all</string>
+    <string name="valhalla_playlist_select_none">Deselect all</string>
+    <string name="valhalla_playlist_search">Search countries or categories</string>
+    <string name="valhalla_playlist_loading">Importing content — more categories will appear here.</string>
+    <string name="valhalla_playlist_empty">No categories found for this playlist yet.</string>
+    <string name="valhalla_playlist_no_matches">No results</string>
+    <string name="valhalla_playlist_hint">Deselect all, then select the countries you want. Fine-tune individual categories next. Unselected groups are hidden, not deleted.</string>
+    <string name="valhalla_playlist_count">%1$d of %2$d categories selected</string>
+    <string name="valhalla_playlist_other">Other / unknown country</string>
+</resources>

@@ -2463,6 +2463,28 @@ internal open class LiveTvPreferencesStore {
         p[my(LiveTvKeys.hiddenChannels)] = if (hidden) cur + key else cur - key
     }
 
+    /** One atomic profile-scoped commit of the two existing visibility settings. */
+    internal fun applyPlaylistContentVisibility(
+        playlistId: String,
+        expectedProfileGeneration: Long,
+        showLive: Set<String>,
+        hideLive: Set<String>,
+        showVod: Set<String>,
+        hideVod: Set<String>,
+    ): Boolean {
+        var applied = false
+        edit { p ->
+            if (activeProfileGeneration != expectedProfileGeneration ||
+                currentPlaylists().none { it.id == playlistId && it.enabled }) return@edit
+            val live = p.strSet(my(LiveTvKeys.hiddenGroups)) ?: emptySet()
+            val vod = p.strSet(my(LiveTvKeys.vodHiddenCategories)) ?: emptySet()
+            p[my(LiveTvKeys.hiddenGroups)] = (live - showLive) + hideLive
+            p[my(LiveTvKeys.vodHiddenCategories)] = (vod - showVod) + hideVod
+            applied = true
+        }
+        return applied
+    }
+
     /** Applies a batch of group show/hide changes at once (Manage visibility for groups). */
     fun updateHiddenGroups(show: Set<String>, hide: Set<String>) = edit { p ->
         val cur = p.strSet(my(LiveTvKeys.hiddenGroups)) ?: emptySet()

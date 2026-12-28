@@ -61,4 +61,4 @@ jobs:
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
-          ./gradlew :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.livetv.ui.CompactGuideLayoutTest' --tests 'com.nuvio.app.features.player.ExternalPlayerControlSafetyTest' --tests 'com.nuvio.app.navigation.ReturnToLiveTvGuideTest' -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace
+          ./gradlew :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.livetv.ui.CompactGuideLayoutTest' --tests 'com.nuvio.app.features.player.ExternalPlayerControlSafetyTest' --tests 'com.nuvio.app.navigation.ReturnToLiveTvGuideTest' --tests 'com.nuvio.app.features.livetv.ui.PlaylistContentSelectionTest' -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace

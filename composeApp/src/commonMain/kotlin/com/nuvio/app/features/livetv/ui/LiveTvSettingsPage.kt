@@ -211,6 +211,7 @@ import nuvio.composeapp.generated.resources.livetv_reconnect_automatically
 import nuvio.composeapp.generated.resources.livetv_reconnect_automatically_description
 import nuvio.composeapp.generated.resources.livetv_logos_prefer_epg
 import nuvio.composeapp.generated.resources.livetv_logos_prefer_playlist
+import nuvio.composeapp.generated.resources.valhalla_playlist_choose_content
 import nuvio.composeapp.generated.resources.livetv_calendar_country_description
 import nuvio.composeapp.generated.resources.livetv_calendar_country
 import nuvio.composeapp.generated.resources.livetv_country_us
@@ -710,6 +711,7 @@ private sealed interface LiveDialog {
     data object AddFromAddon : LiveDialog
     data object AddEpg : LiveDialog
     data class PlaylistActions(val source: PlaylistSource) : LiveDialog
+    data class PlaylistContent(val playlistId: String, val newlyAdded: Boolean = false) : LiveDialog
     data class EditPlaylist(val source: PlaylistSource) : LiveDialog
     data class XtreamLineup(val source: PlaylistSource) : LiveDialog
     data class DeletePlaylist(val source: PlaylistSource) : LiveDialog
@@ -2025,9 +2027,10 @@ internal fun LiveTvSettingsBody(
     val close = { dialog = null }
     when (val d = dialog) {
         null -> Unit
-        LiveDialog.AddM3u -> M3uForm(null, onDismiss = close)
-        LiveDialog.AddXtream -> XtreamForm(null, onDismiss = close)
-        LiveDialog.AddStalker -> StalkerForm(null, onDismiss = close)
+        LiveDialog.AddM3u -> M3uForm(null, onDismiss = close, onAdded = { dialog = LiveDialog.PlaylistContent(it, newlyAdded = true) })
+        LiveDialog.AddXtream -> XtreamForm(null, onDismiss = close, onAdded = { dialog = LiveDialog.PlaylistContent(it, newlyAdded = true) })
+        LiveDialog.AddStalker -> StalkerForm(null, onDismiss = close, onAdded = { dialog = LiveDialog.PlaylistContent(it, newlyAdded = true) })
+        is LiveDialog.PlaylistContent -> PlaylistContentPicker(d.playlistId, d.newlyAdded, onDismiss = close)
         LiveDialog.AddFromAddon -> AddFromAddonDialog(playlists, onDismiss = close)
         LiveDialog.AddEpg -> EpgForm(null, onDismiss = close)
         LiveDialog.StartUpReport -> StartUpReportDialog(onDismiss = close)
@@ -2077,6 +2080,9 @@ internal fun LiveTvSettingsBody(
             subtitle = playlistStatus(d.source, accounts[d.source.id], hiddenHere = d.source.id in userState.hiddenPlaylists),
             onDismiss = close,
             actions = listOfNotNull(
+                if (!d.source.enabled) null else stringResource(Res.string.valhalla_playlist_choose_content) to {
+                    dialog = LiveDialog.PlaylistContent(d.source.id)
+                },
                 if (!d.source.liveEnabled) null else stringResource(
                     if (d.source.sportsOnly) Res.string.mobile_sports_restore else Res.string.mobile_sports_only
                 ) to {
@@ -2837,7 +2843,7 @@ private fun XtreamLineupForm(source: PlaylistSource, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
+private fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit, onAdded: ((String) -> Unit)? = null) {
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     var url by remember { mutableStateOf(existing?.url.orEmpty()) }
     var ua by remember { mutableStateOf(existing?.userAgent.orEmpty()) }
@@ -2859,14 +2865,18 @@ private fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                 style = DialogButtonStyle.Primary,
                 enabled = url.isNotBlank(),
                 onClick = {
-                    if (existing == null) LiveTvRepository.addPlaylist(name, url, ua, guideLink, importVod = includeVod)
-                    else LiveTvRepository.updatePlaylist(
-                        existing.copy(
-                            name = name.ifBlank { defaultPlaylistName }, url = url.trim(), userAgent = ua.trim(), useEmbeddedEpg = embedded,
-                            importVod = includeVod, vodSwitchSet = existing.vodSwitchSet || includeVod != existing.importVod
+                    if (existing == null) {
+                        val id = LiveTvRepository.addPlaylist(name, url, ua, guideLink, importVod = includeVod)
+                        if (onAdded != null) onAdded(id) else onDismiss()
+                    } else {
+                        LiveTvRepository.updatePlaylist(
+                            existing.copy(
+                                name = name.ifBlank { defaultPlaylistName }, url = url.trim(), userAgent = ua.trim(), useEmbeddedEpg = embedded,
+                                importVod = includeVod, vodSwitchSet = existing.vodSwitchSet || includeVod != existing.importVod
+                            )
                         )
-                    )
-                    onDismiss()
+                        onDismiss()
+                    }
                 },
             )
         }
@@ -2874,7 +2884,7 @@ private fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
+private fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit, onAdded: ((String) -> Unit)? = null) {
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     var server by remember { mutableStateOf(existing?.xtreamServer.orEmpty()) }
     var backupServers by remember { mutableStateOf(existing?.xtreamBackupHosts.orEmpty().joinToString()) }
@@ -2909,12 +2919,16 @@ private fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                 style = DialogButtonStyle.Primary,
                 enabled = backupHosts != null && server.isNotBlank() && (PlaylistSource.credentialsFromLink(server) != null || (user.isNotBlank() && pass.isNotBlank())),
                 onClick = {
-                    if (existing == null) LiveTvRepository.addXtream(name, server, user, pass, importVod = includeVod, importLive = includeLive, epgUrl = guideLink, backupHosts = checkNotNull(backupHosts))
-                    else LiveTvRepository.updatePlaylist(
-                        existing.copy(name = name.ifBlank { "Xtream" }, xtreamServer = server, xtreamUsername = user, xtreamPassword = pass, userAgent = ua.trim(), useEmbeddedEpg = embedded, importVod = includeVod, importLive = includeLive,
-                            xtreamBackupHosts = checkNotNull(backupHosts))
-                    )
-                    onDismiss()
+                    if (existing == null) {
+                        val id = LiveTvRepository.addXtream(name, server, user, pass, importVod = includeVod, importLive = includeLive, epgUrl = guideLink, backupHosts = checkNotNull(backupHosts))
+                        if (onAdded != null) onAdded(id) else onDismiss()
+                    } else {
+                        LiveTvRepository.updatePlaylist(
+                            existing.copy(name = name.ifBlank { "Xtream" }, xtreamServer = server, xtreamUsername = user, xtreamPassword = pass, userAgent = ua.trim(), useEmbeddedEpg = embedded, importVod = includeVod, importLive = includeLive,
+                                xtreamBackupHosts = checkNotNull(backupHosts))
+                        )
+                        onDismiss()
+                    }
                 },
             )
         }
@@ -2922,7 +2936,7 @@ private fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
+private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit, onAdded: ((String) -> Unit)? = null) {
     val tokens = MaterialTheme.nuvio
     val original = existing?.stalker
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
@@ -2980,12 +2994,17 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                         username = user.trim(), password = password, serialNumber = serial.trim(), deviceId = device.trim(),
                         deviceId2 = device2.trim(), signature = signature.trim(), timezone = timezone.trim().ifBlank { "UTC" },
                         language = language.trim().ifBlank { "en" })
-                    if (existing == null) LiveTvRepository.addStalker(name, config, ua, includeVod, includeLive, embedded, guideLink)
-                    else LiveTvRepository.updatePlaylist(existing.copy(name = name.ifBlank { "Stalker" }, providerKind = "stalker",
-                        stalker = config, url = "", userAgent = ua.trim(), importVod = includeVod, importLive = includeLive,
-                        useEmbeddedEpg = embedded))
-                    OnDemandRepository.refreshSoon()
-                    onDismiss()
+                    if (existing == null) {
+                        val id = LiveTvRepository.addStalker(name, config, ua, includeVod, includeLive, embedded, guideLink)
+                        OnDemandRepository.refreshSoon()
+                        if (onAdded != null) onAdded(id) else onDismiss()
+                    } else {
+                        LiveTvRepository.updatePlaylist(existing.copy(name = name.ifBlank { "Stalker" }, providerKind = "stalker",
+                            stalker = config, url = "", userAgent = ua.trim(), importVod = includeVod, importLive = includeLive,
+                            useEmbeddedEpg = embedded))
+                        OnDemandRepository.refreshSoon()
+                        onDismiss()
+                    }
                 })
         }
     }
