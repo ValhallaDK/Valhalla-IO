@@ -81,17 +81,44 @@ class GuideRefreshRepositoryTest {
         every { LiveTvPreferences.currentEpgSources() } answers { guides }
         every { LiveTvPreferences.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24)
         every { LiveTvPreferences.currentUserState() } returns LiveUserState()
-        every { LiveTvPreferences.currentHiddenEverywhere() } returns HiddenEverywhere(emptyList())
+        var hidden = HiddenEverywhere(emptyList())
+        every { LiveTvPreferences.currentHiddenEverywhere() } answers { hidden }
         every { LiveTvPreferences.updatePlaylists(any()) } answers { sources = firstArg<(List<PlaylistSource>) -> List<PlaylistSource>>().invoke(sources) }
         every { LiveTvPreferences.updateEpgSources(any()) } answers { guides = firstArg<(List<EpgSource>) -> List<EpgSource>>().invoke(guides) }
         val queue = LiveTvRepository::class.java.getDeclaredField("refreshQueue").apply { isAccessible = true }.get(null) as GuideRefreshQueue
         suspend fun update(request: GuideRefreshRequest) = withTimeout(25_000) { queue.submit(request) }
         fun matched() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
         fun stored() = EpgStore.range(now - 1, now + 1, light = false).values.flatten()
+        @Suppress("UNCHECKED_CAST")
+        val pending = LiveTvRepository::class.java.getDeclaredField("pendingCategorySelection").apply { isAccessible = true }
+            .get(null) as MutableStateFlow<Set<String>>
         try {
+            pending.value = setOf("one", "two")
+            update(GuideRefreshRequest(forcePlaylists = true, forceEpg = true))
+            assertEquals(40, LiveTvRepository.channels.value.size, "Catalogue must be selectable before EPG")
+            assertEquals(0, guideDownloads, "Do not download EPG while category selection is pending")
+            assertTrue(stored().isEmpty())
+            pending.value = emptySet()
             update(GuideRefreshRequest(forceEpg = true))
             assertEquals(40, EpgStore.autoMatches().size, LiveTvLoadReport.lines.value.joinToString("\n"))
             assertEquals(40, stored().size)
+            val initialDownloads = guideDownloads
+            val hideOne = HiddenEverywhere(listOf(HiddenView(emptySet(), setOf("one::Fixture"))))
+            hidden = hideOne
+            reportLines.value = emptyList()
+            update(GuideRefreshRequest(download = false))
+            assertEquals(20, EpgStore.autoMatches().size, "Selected groups must invalidate the cached guide")
+            assertEquals(20, stored().size)
+            assertEquals(initialDownloads, guideDownloads, "Reuse the raw XMLTV file")
+            assertEquals(1, matched())
+            hidden = HiddenEverywhere(listOf(HiddenView(emptySet(), setOf("one::Fixture", "two::Fixture"))))
+            update(GuideRefreshRequest(forceEpg = true))
+            assertTrue(stored().isEmpty(), "No hidden-channel listings retained")
+            assertEquals(initialDownloads, guideDownloads, "Skip an unused guide source")
+            hidden = HiddenEverywhere(emptyList())
+            update(GuideRefreshRequest(download = false))
+            assertEquals(40, stored().size, "Re-enable categories from the cached XMLTV")
+            assertEquals(initialDownloads, guideDownloads)
             title = "New programme"
             secondRequested = CountDownLatch(1); releaseSecond = CountDownLatch(1)
             reportLines.value = emptyList()
@@ -120,6 +147,7 @@ class GuideRefreshRepositoryTest {
             assertEquals(1, matched(), "An unchanged feed still needs to advance its stored time horizon")
             println("Synthetic guide integration: 40 channels, burst=1 match; transport-only=0 matches; explicit repair=1 match")
         } finally {
+            pending.value = emptySet()
             releaseSecond?.countDown()
             server.shutdown()
             unmockkObject(LiveTvPreferences, LiveTvClock)

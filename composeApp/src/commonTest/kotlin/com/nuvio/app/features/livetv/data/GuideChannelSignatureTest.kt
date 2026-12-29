@@ -32,4 +32,19 @@ class GuideChannelSignatureTest {
             guideChannelSignature(listOf(c.copy(tvgId = "a", tvgName = "bc"))))
         assertNotEquals(guideChannelSignature(listOf(c.copy(tvgName = null))), guideChannelSignature(listOf(c.copy(tvgName = ""))))
     }
+
+    @Test fun hiddenCategoriesPreserveFavoritesCopiesAndOtherProfiles() {
+        val selected = HiddenEverywhere(listOf(
+            HiddenView(emptySet(), setOf("group"), setOf("favorite")),
+            HiddenView(emptySet(), setOf("group")),
+        ))
+        assertTrue(selected.hides("hidden", "group"))
+        assertFalse(selected.hides("favorite", "group"))
+        val shared = HiddenEverywhere(listOf(
+            HiddenView(emptySet(), setOf("group")),
+            HiddenView(emptySet(), emptySet()),
+        ))
+        assertFalse(shared.hides("hidden", "group"), "Other profiles still need the guide")
+    }
+
 }

@@ -1526,11 +1526,11 @@ internal open class LiveTvPreferencesStore {
      * Channels and groups hidden in every profile that uses Live TV. No one sees them, so the
      * guide doesn't need their listings.
      */
-    val hiddenEverywhere: StateFlow<HiddenEverywhere> = _data.map { p ->
+    private fun hiddenEverywhereFrom(p: Map<String, PrefValue>): HiddenEverywhere {
         val ids = listOf(1) + p.keys.mapNotNull { k ->
             LiveTvKeys.SEEDED.find(k)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { p.bool(k) == true }
         }
-        HiddenEverywhere(ids.distinct().map { id ->
+        return HiddenEverywhere(ids.distinct().map { id ->
             val v = profileView(p, id)
             val hiddenGroups = v.strSet(LiveTvKeys.hiddenGroups) ?: emptySet()
             // Channels this profile still shows somewhere else: in Favorites, in a group of its
@@ -1546,9 +1546,14 @@ internal open class LiveTvPreferencesStore {
             }
             HiddenView(v.strSet(LiveTvKeys.hiddenChannels) ?: emptySet(), hiddenGroups, kept)
         })
-    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, HiddenEverywhere(emptyList()))
+    }
 
-    fun currentHiddenEverywhere(): HiddenEverywhere = hiddenEverywhere.value
+    val hiddenEverywhere: StateFlow<HiddenEverywhere> = _data.map(::hiddenEverywhereFrom)
+        .distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, HiddenEverywhere(emptyList()))
+
+    // The setup wizard commits visibility atomically. Read the actual committed
+    // preferences rather than waiting for the asynchronous StateFlow projection.
+    fun currentHiddenEverywhere(): HiddenEverywhere = hiddenEverywhereFrom(_data.value)
 
     /**
      * Old name -> current name of a playlist's built-in guide (older phone versions named it

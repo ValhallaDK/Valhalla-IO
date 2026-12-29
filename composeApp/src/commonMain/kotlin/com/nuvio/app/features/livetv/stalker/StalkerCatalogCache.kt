@@ -75,15 +75,17 @@ internal object StalkerCatalogCache {
         programmes.forEach { append(guideLine(it, sourceIdentity)) }
     }
 
-    fun decodeGuide(lines: Sequence<String>, fromMs: Long, toMs: Long): Map<String, List<EpgProgram>> {
+    fun decodeGuide(lines: Sequence<String>, fromMs: Long, toMs: Long, wantedIds: Set<String>? = null): Map<String, List<EpgProgram>> {
         val programs = HashMap<String, MutableList<EpgProgram>>()
         val identities = HashMap<String, String>()
         lines.filter { it.isNotBlank() }.forEach { line ->
             val row = liveTvJson.parseToJsonElement(line) as JsonObject
+            val channelId = row.optString("channel")
+            if (wantedIds != null && channelId !in wantedIds) return@forEach
             val start = row.optLong("start")
             val stop = row.optLong("stop")
             if (stop <= fromMs || start >= toMs || stop <= start) return@forEach
-            programs.getOrPut(row.optString("channel")) { ArrayList() } += EpgProgram(
+            programs.getOrPut(channelId) { ArrayList() } += EpgProgram(
                 start, stop, row.optString("title"), description = row.optString("description").ifBlank { null },
                 category = row.optString("category").ifBlank { null },
                 stalkerProgramId = row.optString("archiveId").ifBlank { null },
@@ -93,6 +95,7 @@ internal object StalkerCatalogCache {
         return programs
     }
 
-    fun guide(file: String, fromMs: Long, toMs: Long): Map<String, List<EpgProgram>> =
-        LiveTvFiles.readChunks(LiveTvDirs.EPG, file) { decodeGuide(LiveTvRepository.linesOf(it), fromMs, toMs) }.orEmpty()
+    fun guide(file: String, fromMs: Long, toMs: Long, wantedIds: Set<String>? = null): Map<String, List<EpgProgram>> =
+        if (wantedIds?.isEmpty() == true) emptyMap()
+        else LiveTvFiles.readChunks(LiveTvDirs.EPG, file) { decodeGuide(LiveTvRepository.linesOf(it), fromMs, toMs, wantedIds) }.orEmpty()
 }

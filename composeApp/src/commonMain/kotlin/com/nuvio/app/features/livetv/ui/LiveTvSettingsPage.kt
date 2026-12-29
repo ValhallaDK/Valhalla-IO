@@ -2866,7 +2866,7 @@ private fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit, onAdded: (
                 enabled = url.isNotBlank(),
                 onClick = {
                     if (existing == null) {
-                        val id = LiveTvRepository.addPlaylist(name, url, ua, guideLink, importVod = includeVod)
+                        val id = LiveTvRepository.addPlaylist(name, url, ua, guideLink, importVod = includeVod, deferGuideUntilSelection = onAdded != null)
                         if (onAdded != null) onAdded(id) else onDismiss()
                     } else {
                         LiveTvRepository.updatePlaylist(
@@ -2920,7 +2920,7 @@ private fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit, onAdded
                 enabled = backupHosts != null && server.isNotBlank() && (PlaylistSource.credentialsFromLink(server) != null || (user.isNotBlank() && pass.isNotBlank())),
                 onClick = {
                     if (existing == null) {
-                        val id = LiveTvRepository.addXtream(name, server, user, pass, importVod = includeVod, importLive = includeLive, epgUrl = guideLink, backupHosts = checkNotNull(backupHosts))
+                        val id = LiveTvRepository.addXtream(name, server, user, pass, importVod = includeVod, importLive = includeLive, epgUrl = guideLink, backupHosts = checkNotNull(backupHosts), deferGuideUntilSelection = onAdded != null)
                         if (onAdded != null) onAdded(id) else onDismiss()
                     } else {
                         LiveTvRepository.updatePlaylist(
@@ -2995,7 +2995,7 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit, onAdde
                         deviceId2 = device2.trim(), signature = signature.trim(), timezone = timezone.trim().ifBlank { "UTC" },
                         language = language.trim().ifBlank { "en" })
                     if (existing == null) {
-                        val id = LiveTvRepository.addStalker(name, config, ua, includeVod, includeLive, embedded, guideLink)
+                        val id = LiveTvRepository.addStalker(name, config, ua, includeVod, includeLive, embedded, guideLink, deferGuideUntilSelection = onAdded != null)
                         OnDemandRepository.refreshSoon()
                         if (onAdded != null) onAdded(id) else onDismiss()
                     } else {

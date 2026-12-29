@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -119,6 +120,11 @@ private data class PlaylistVodCategories(
 
 @Composable
 internal fun PlaylistContentPicker(playlistId: String, newlyAdded: Boolean, onDismiss: () -> Unit) {
+    // All exit paths release the catalogue's guide gate. Saving writes choices
+    // first; choosing Later, Back or leaving the page uses the existing defaults.
+    DisposableEffect(playlistId, newlyAdded) {
+        onDispose { if (newlyAdded) LiveTvRepository.finishPlaylistCategorySelection(playlistId) }
+    }
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val source = playlists.firstOrNull { it.id == playlistId }
         ?: LiveTvPreferences.currentPlaylists().firstOrNull { it.id == playlistId }
