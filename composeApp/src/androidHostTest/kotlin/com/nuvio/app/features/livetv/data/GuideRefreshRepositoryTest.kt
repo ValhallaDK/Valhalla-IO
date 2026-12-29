@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.data
 import android.app.Application
 import android.database.sqlite.SQLiteOpenHelper
 import com.nuvio.app.features.livetv.model.*
+import com.nuvio.app.features.livetv.sports.GuideSearch
 import io.mockk.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,7 +72,7 @@ class GuideRefreshRepositoryTest {
             }
         }
         server.start()
-        var sources = listOf("one", "two").map { PlaylistSource(it, it, server.url("/$it.m3u").toString(), useEmbeddedEpg = false) }
+        var sources = listOf("one", "two").map { PlaylistSource(it, it, server.url("/$it.m3u").toString(), useEmbeddedEpg = false, sportsOnly = it == "two") }
         var guides = listOf(EpgSource("guide", "Guide", server.url("/guide.xml").toString()))
         var clock = now
         mockkObject(LiveTvClock)
@@ -89,6 +90,13 @@ class GuideRefreshRepositoryTest {
         suspend fun update(request: GuideRefreshRequest) = withTimeout(25_000) { queue.submit(request) }
         fun matched() = LiveTvLoadReport.lines.value.count { "Guide update: final matching/storage took" in it }
         fun stored() = EpgStore.range(now - 1, now + 1, light = false).values.flatten()
+        fun sportsKeys() = LiveTvRepository.channels.value.filter { it.sourceId == "two" }.mapTo(HashSet()) { it.key }
+        // Use the same storage query as Sportshub, not the guide's UI viewport cache.
+        fun sportTitles(): Map<String, String> = buildMap<String, String> {
+            GuideSearch.Store.scanListings(now - 120_000L, now + 1L, now, requireComplete = true) { key, _, _, title, _, _ ->
+                put(key, title)
+            }
+        }.filterKeys { it in sportsKeys() }
         @Suppress("UNCHECKED_CAST")
         val pending = LiveTvRepository::class.java.getDeclaredField("pendingCategorySelection").apply { isAccessible = true }
             .get(null) as MutableStateFlow<Set<String>>
@@ -102,6 +110,12 @@ class GuideRefreshRepositoryTest {
             update(GuideRefreshRequest(forceEpg = true))
             assertEquals(40, EpgStore.autoMatches().size, LiveTvLoadReport.lines.value.joinToString("\n"))
             assertEquals(40, stored().size)
+            assertEquals(20, sportsKeys().size)
+            assertEquals(sportsKeys(), sportTitles().keys, "Sports-only playlist must receive the full selected EPG")
+            assertTrue(sportTitles().values.all { it == "First programme" })
+            val browseKey = LiveTvRepository.channels.value.first { it.sourceId == "one" }.key
+            LiveTvRepository.programsIn(listOf(browseKey), now - 1L, now + 1L)
+            assertEquals(sportsKeys(), sportTitles().keys, "A narrow guide read must not evict Sportshub listings")
             val initialDownloads = guideDownloads
             val hideOne = HiddenEverywhere(listOf(HiddenView(emptySet(), setOf("one::Fixture"))))
             hidden = hideOne
@@ -109,6 +123,7 @@ class GuideRefreshRepositoryTest {
             update(GuideRefreshRequest(download = false))
             assertEquals(20, EpgStore.autoMatches().size, "Selected groups must invalidate the cached guide")
             assertEquals(20, stored().size)
+            assertEquals(sportsKeys(), sportTitles().keys, "Hiding the browsing group must not remove Sports-only guide data")
             assertEquals(initialDownloads, guideDownloads, "Reuse the raw XMLTV file")
             assertEquals(1, matched())
             hidden = HiddenEverywhere(listOf(HiddenView(emptySet(), setOf("one::Fixture", "two::Fixture"))))
@@ -119,6 +134,7 @@ class GuideRefreshRepositoryTest {
             update(GuideRefreshRequest(download = false))
             assertEquals(40, stored().size, "Re-enable categories from the cached XMLTV")
             assertEquals(initialDownloads, guideDownloads)
+            val previousGeneration = LiveTvRepository.guideGeneration.value
             title = "New programme"
             secondRequested = CountDownLatch(1); releaseSecond = CountDownLatch(1)
             reportLines.value = emptyList()
@@ -130,6 +146,9 @@ class GuideRefreshRepositoryTest {
             assertEquals(1, matched())
             assertEquals(40, stored().size)
             assertTrue(stored().all { it.title == "New programme" })
+            assertTrue(LiveTvRepository.guideGeneration.value > previousGeneration, "Guide update must notify the Sportshub matcher")
+            assertEquals(sportsKeys(), sportTitles().keys)
+            assertTrue(sportTitles().values.all { it == "New programme" }, "Sportshub database query must see the refreshed listings")
             reportLines.value = emptyList()
             transport = "new-token"
             update(GuideRefreshRequest(forceIds = setOf("one", "two", "guide")))

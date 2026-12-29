@@ -15,3 +15,8 @@ The 24-row overlap fixture scrolls eight rows: 8 rows require a new read instead
 
 ## Device validation required before stable delivery
 Use Android phone and Chromecast 4K. Record cold and warm guide opening, 30 seconds of vertical/horizontal scrolling and D-pad navigation, return to a category from a playing channel and resume after backgrounding. Test sparse listings, catch-up, filters, large font and TalkBack. Record frame timing and memory via Android Studio/Perfetto or adb; compare the same playlist / device / guide interval against the previous build. Do not infer measured CPU, memory, or battery improvements from the deterministic policy tests.
+
+## Sportshub regression gate
+- Guide presentation is a read-only viewport, never an EPG import or publication boundary. Preserve the existing refresh interval and guide generation notifications, successful previous imports on refresh failure, complete selected-channel schedules, and Sports Hub-only playlists even when excluded from browsing.
+- The real SQLite/HTTP integration test checks Sports Hub-only data before/after a narrow guide read, after hiding a browsing group, and after a refreshed program title. Include the existing sports matcher, guide words/exclusions, event listings, page/rows, navigation, header and root activity tests in CI.
+- Real device checks: keep the guide's layout and current focus/scroll, check live and upcoming sports and channel matching before/after a scheduled guide refresh while playback is active and after returning from the player. Verify TV guide, sports overlays, multiview and return path; no APK delivery until the meaningful milestone and this test gate are satisfied.
