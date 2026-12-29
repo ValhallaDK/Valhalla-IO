@@ -161,10 +161,10 @@ internal object LiveTvRepository {
     ) { all, excluded -> browsingChannels(all, excluded) }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    private var initialized = false
-    private var firstCheckDone = false
+    private val initialized = MutableStateFlow(false)
+    @kotlin.concurrent.Volatile private var firstCheckDone = false
     /** When the last automatic check finished (see [refreshIfStale]). */
-    private var lastAutoCheckAt = 0L
+    @kotlin.concurrent.Volatile private var lastAutoCheckAt = 0L
     private val embeddedEpgUrls = HashMap<String, List<String>>()
     private var refreshJob: Job? = null
 
@@ -189,8 +189,7 @@ internal object LiveTvRepository {
 
     /** Loads what's saved straight away, then checks for playlist and guide updates. */
     fun ensureLoaded(updateCheckDelayMs: Long = 4_000L) {
-        if (initialized) return
-        initialized = true
+        if (!initialized.compareAndSet(false, true)) return
         // Copy spots with a guide of their own, kept up to date for listing lookups.
         scope.launch {
             prefs.userState.collect { user ->
@@ -209,17 +208,16 @@ internal object LiveTvRepository {
         }
         // The servers channels play from get the player's automatic DNS retry.
         scope.launch { channels.collect { LiveTvDns.noteChannels(it) } }
-        // Settings left behind by playlists deleted before this was done on delete (or deleted
-        // on another device and synced here). Not with no playlists at all: a fresh install or a
-        // restore still on its way.
-        runCatching {
-            val ids = prefs.currentPlaylists().mapTo(HashSet()) { it.id }
-            if (ids.isNotEmpty()) {
-                val n = prefs.forgetDeletedPlaylists(ids)
-                if (n > 0) REPORT.add("Took out $n saved settings for channels and groups of deleted playlists")
-            }
-        }
         scope.launch {
+            // Clean deleted playlist settings on the repository worker, never in composition.
+            // Not with no playlists at all: a fresh install or restore may still be on its way.
+            runCatching {
+                val ids = prefs.currentPlaylists().mapTo(HashSet()) { it.id }
+                if (ids.isNotEmpty()) {
+                    val n = prefs.forgetDeletedPlaylists(ids)
+                    if (n > 0) REPORT.add("Took out $n saved settings for channels and groups of deleted playlists")
+                }
+            }
             // The channel list saved last time goes on screen first; only playlists that changed
             // since are read again (quietly, the channels already showing).
             // The guide's logos from the last matching come first, so playlists set to "Prefer logos
@@ -240,7 +238,15 @@ internal object LiveTvRepository {
             while (true) {
                 delay(STALE_CHECK_MS)
                 autoCheck()
-                runCatching { withContext(Dispatchers.Default) { EpgStore.compact() } }
+                // VACUUM is optional and can contend with both video decoding and guide writes.
+                // Skip it while any player is open; the next scheduled check can compact instead.
+                if (VideoPlaying.open.value == 0) {
+                    runCatching {
+                        mutex.withLock {
+                            if (VideoPlaying.open.value == 0) EpgStore.compact()
+                        }
+                    }
+                }
             }
         }
     }

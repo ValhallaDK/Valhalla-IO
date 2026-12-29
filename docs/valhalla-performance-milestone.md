@@ -1,0 +1,17 @@
+# Performance milestone – Asgard guide
+
+## Implemented
+- Quantized horizontal composition window with one hour overscan on touch and two on TV, plus nearest neighbours and the focused cell for remote navigation. Full underlying timeline and archive gap calculation are retained.
+- Reuse nonempty database rows common to neighbouring vertical windows; evict rows outside the current window. Empty rows retry upon the next window transition, and a new EPG generation invalidates the window.
+- Long jumps to Now use a direct scroll, avoiding animation through hours of hidden cells. Short jumps retain animation.
+- Page-level settings/clock instead of per-row settings collectors; the clock observes the navigation screen and app lifecycle.
+- Project channel-list input before recomputing groups, ignoring unrelated quality/audio/VOD/reminder changes but retaining filters, locks and copies.
+- Atomic repository initialization, startup housekeeping on the repository worker and optional DB compaction deferred while a player is open.
+- Stable TV preview can enrich a single airing from local storage after navigation settles; no additional EPG feed or program image is requested.
+
+## Deterministic test scope
+The 48-hour fixture contains 192 fifteen-minute programs per channel. A three-hour mobile viewport composes 20 cells and the TV viewport 30 (including two adjacent candidates), versus 192 for full-axis composition. This tests the composition policy, not measured FPS or RAM.
+The 24-row overlap fixture scrolls eight rows: 8 rows require a new read instead of 24. Empty schedules still retry, and off-window rows are evicted.
+
+## Device validation required before stable delivery
+Use Android phone and Chromecast 4K. Record cold and warm guide opening, 30 seconds of vertical/horizontal scrolling and D-pad navigation, return to a category from a playing channel and resume after backgrounding. Test sparse listings, catch-up, filters, large font and TalkBack. Record frame timing and memory via Android Studio/Perfetto or adb; compare the same playlist / device / guide interval against the previous build. Do not infer measured CPU, memory, or battery improvements from the deterministic policy tests.

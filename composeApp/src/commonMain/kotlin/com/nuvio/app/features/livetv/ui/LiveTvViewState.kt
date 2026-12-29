@@ -17,11 +17,37 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.home_rows_pick_favorites
 import nuvio.composeapp.generated.resources.home_rows_pick_recent
 import org.jetbrains.compose.resources.getString
+
+/**
+ * Only data used by build() or placedChannel(). Audio choice, measured picture quality,
+ * reminders, VOD edits and player history keys must not rebuild the entire channel catalogue.
+ * Keep favorites, recent rows, all hidden/locked state, per-placement names, logos and order.
+ */
+internal fun LiveUserState.channelListProjection(): LiveUserState = LiveUserState(
+    hiddenChannels = hiddenChannels,
+    hiddenGroups = hiddenGroups,
+    favorites = favorites,
+    recent = recent,
+    channelNames = channelNames,
+    channelLogos = channelLogos,
+    channelNumbers = channelNumbers,
+    groupNames = groupNames,
+    groupOrder = groupOrder,
+    customGroups = customGroups,
+    channelOrder = channelOrder,
+    channelCopies = channelCopies,
+    lockedGroups = lockedGroups,
+    hiddenPlaylists = hiddenPlaylists,
+    favoriteGroups = favoriteGroups,
+    ownOrderLists = ownOrderLists,
+)
 
 /** One group in the channel list, with its channels in display order. */
 data class LiveGroupSection(
@@ -70,7 +96,7 @@ internal object LiveTvViewState {
 
     private fun observeList(): StateFlow<LiveTvListState> = combine(
         combine(LiveTvRepository.displayChannels, LiveTvRepository.channels) { display, raw -> display to raw },
-        LiveTvPreferences.userState,
+        LiveTvPreferences.userState.map { it.channelListProjection() }.distinctUntilChanged(),
         LiveTvPreferences.settings,
         LiveTvPreferences.playlists,
         ParentalControls.unlocked,

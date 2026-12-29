@@ -32,7 +32,21 @@ jobs:
           if [ ! -x "$ANDROID_HOME/cmake/3.22.1/bin/cmake" ]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1"
           fi
+      - name: Configure Gradle for repeatable CI
+        run: |
+          chmod +x gradlew
+          sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' gradle.properties
+          echo 'org.gradle.workers.max=3' >> gradle.properties
+      - name: Run Valhalla regression tests
+        env:
+          NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          ./gradlew :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.livetv.ui.CompactGuideLayoutTest' --tests 'com.nuvio.app.features.livetv.ui.GuideViewportPerformanceTest' --tests 'com.nuvio.app.features.livetv.ui.ChannelListProjectionTest' --tests 'com.nuvio.app.core.ui.TvRemoteModeTest' --tests 'com.nuvio.app.features.livetv.data.GuideRefreshQueueTest' --tests 'com.nuvio.app.features.membership.ThemeAccessTest' --tests 'com.nuvio.app.features.player.ExternalPlayerControlSafetyTest' --tests 'com.nuvio.app.navigation.ReturnToLiveTvGuideTest' --tests 'com.nuvio.app.features.livetv.ui.GuideCategoryReturnTest' --tests 'com.nuvio.app.features.auth.DeviceLinkQrTest' --tests 'com.nuvio.app.features.livetv.ui.PlaylistContentSelectionTest' --tests 'com.nuvio.app.features.livetv.ui.PlaylistContentPriorityTest' --tests 'com.nuvio.app.features.livetv.data.GuideRefreshRepositoryTest' --tests 'com.nuvio.app.features.livetv.data.GuideChannelSignatureTest' -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace
       - name: Build full compatibility and dual-ARM debug APKs
+        if: ${{ success() && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'milestone:')) }}
         env:
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
@@ -41,9 +55,6 @@ jobs:
         run: |
           # A blank URL/key pair selects the documented public Nuvio API configuration.
           # Private IPTV services remain disabled unless their own authorized configuration is supplied.
-          chmod +x gradlew
-          sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' gradle.properties
-          echo 'org.gradle.workers.max=3' >> gradle.properties
           # First keep the original universal installer, including Intel/AMD devices.
           ./gradlew :androidApp:assembleFullDebug --stacktrace
           mkdir -p out/abi-check
@@ -52,6 +63,7 @@ jobs:
           ./gradlew :androidApp:assembleFullDebug -Pvalhalla.debugArmInstaller=true --stacktrace
           cp androidApp/build/outputs/apk/full/debug/androidApp-full-debug.apk out/abi-check/arm.apk
       - name: Verify identical app and ARM native payload
+        if: ${{ success() && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'milestone:')) }}
         run: |
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$signer"
@@ -59,8 +71,10 @@ jobs:
             --input out/abi-check \
             --output out/apks --apksigner "$signer" --aapt "${signer%/*}/aapt"
       - name: Package OpenVPN corresponding source
+        if: ${{ success() && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'milestone:')) }}
         run: python3 vpn-android/ci/package-openvpn2-sources.py --output out/openvpn2-corresponding-source.tar.gz
       - uses: actions/upload-artifact@v4
+        if: ${{ success() && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'milestone:')) }}
         with:
           name: Valhalla-IO-debug
           path: |
@@ -68,17 +82,10 @@ jobs:
             out/openvpn2-corresponding-source.tar.gz
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: ${{ success() && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'milestone:')) }}
         with:
           name: Valhalla-IO-ARM-mobile-TV
           path: |
             out/apks/Valhalla-IO-ARM-mobile-TV.apk
             out/openvpn2-corresponding-source.tar.gz
           if-no-files-found: error
-      - name: Run Valhalla regression tests
-        env:
-          NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
-          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
-          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: |
-          ./gradlew :composeApp:testAndroidHostTest --tests 'com.nuvio.app.features.livetv.ui.CompactGuideLayoutTest' --tests 'com.nuvio.app.features.membership.ThemeAccessTest' --tests 'com.nuvio.app.features.player.ExternalPlayerControlSafetyTest' --tests 'com.nuvio.app.navigation.ReturnToLiveTvGuideTest' --tests 'com.nuvio.app.features.livetv.ui.GuideCategoryReturnTest' --tests 'com.nuvio.app.features.auth.DeviceLinkQrTest' --tests 'com.nuvio.app.features.livetv.ui.PlaylistContentSelectionTest' --tests 'com.nuvio.app.features.livetv.ui.PlaylistContentPriorityTest' --tests 'com.nuvio.app.features.livetv.data.GuideRefreshRepositoryTest' --tests 'com.nuvio.app.features.livetv.data.GuideChannelSignatureTest' -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace

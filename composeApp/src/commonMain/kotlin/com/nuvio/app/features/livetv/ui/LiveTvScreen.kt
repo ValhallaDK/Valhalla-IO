@@ -109,7 +109,6 @@ import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.multiview.isMultiviewSupported
 import com.nuvio.app.features.livetv.model.EpgProgram
-import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
 import com.nuvio.app.features.livetv.record.LiveTvRecorder
@@ -217,12 +216,7 @@ fun LiveTvScreen(
     }.collectAsStateWithLifecycle()
     val status by LiveTvRepository.status.collectAsStateWithLifecycle()
     val generation by LiveTvRepository.guideGeneration.collectAsStateWithLifecycle()
-    val now by produceState(LiveTvClock.nowMs()) {
-        while (true) {
-            value = LiveTvClock.nowMs()
-            delay(30_000)
-        }
-    }
+    val now by rememberLiveTvScreenClock()
     var query by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
     // Back from search: closes it, back to the group you were in (not out of Live TV).
