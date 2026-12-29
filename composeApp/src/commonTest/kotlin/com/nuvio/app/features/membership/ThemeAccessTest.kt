@@ -39,7 +39,8 @@ class ThemeAccessTest {
 
         assertEquals(AppTheme.CUSTOM, themes.first())
         assertEquals(AppTheme.CUSTOM, resolveAppTheme(AppTheme.CUSTOM, CosmeticEntitlements.None))
-        assertEquals(AppTheme.WHITE, resolveAppTheme(null, CosmeticEntitlements.None))
+        assertEquals(AppTheme.OCEAN, resolveAppTheme(null, CosmeticEntitlements.None))
+        assertEquals(AppTheme.WHITE, resolveAppTheme(AppTheme.WHITE, CosmeticEntitlements.None))
     }
 
     @Test

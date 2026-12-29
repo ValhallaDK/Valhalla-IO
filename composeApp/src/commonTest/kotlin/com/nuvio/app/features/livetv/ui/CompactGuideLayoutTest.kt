@@ -4,8 +4,18 @@ import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.livetv.model.ChannelGroup
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 
 class CompactGuideLayoutTest {
+    @Test
+    fun asgardPreviewOnlyUsesWideTvLayouts() {
+        assertTrue(guideUsesAsgardPreview(true, true))
+        assertFalse(guideUsesAsgardPreview(true, false))
+        assertFalse(guideUsesAsgardPreview(false, true))
+        assertFalse(guideUsesAsgardPreview(false, false))
+    }
+
     @Test
     fun restoringClockTimeAccountsForAChangedGridStart() {
         assertEquals(500, restoredGuideScrollOffset(1_500L, 1_000L, 1f, 900))

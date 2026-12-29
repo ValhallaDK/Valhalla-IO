@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.ui
 import com.nuvio.app.core.ui.LocalTvRemoteMode
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.withFrameNanos
 
 import com.nuvio.app.core.ui.tvFocusRing
@@ -15,10 +16,9 @@ import com.nuvio.app.features.livetv.model.subTitle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -55,11 +55,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -165,15 +165,30 @@ import org.jetbrains.compose.resources.stringResource
 
 private val PortraitChannelColumnWidth = 92.dp
 private val WideChannelColumnWidth = 144.dp
-private val RowGap = 6.dp
+private val RowGap = 4.dp
 private val HourWidth = 240.dp
 private const val HOUR_MS = 60L * 60L * 1000L
 private const val SLOT_MS = 30L * 60L * 1000L
 
-/** Match the Valhalla gold branding while keeping the selected theme's surfaces. */
+/** Asgard: charcoal/navy surfaces and ice-blue branding, independent of the selected app theme. */
 @Composable
 private fun guideAccentColor(): Color =
-    if (MaterialTheme.nuvio.colors.background.luminance() > 0.5f) Color(0xFF775021) else Color(0xFFE2BD74)
+    if (MaterialTheme.nuvio.colors.background.luminance() > 0.5f) Color(0xFF145D9F) else Color(0xFF79C7FF)
+
+@Composable
+private fun guideBackgroundColor(): Color =
+    if (MaterialTheme.nuvio.colors.background.luminance() > 0.5f) MaterialTheme.nuvio.colors.background else Color(0xFF0B1018)
+
+@Composable
+private fun guideSurfaceColor(): Color =
+    if (MaterialTheme.nuvio.colors.background.luminance() > 0.5f) MaterialTheme.nuvio.colors.surface else Color(0xFF171F2A)
+
+@Composable
+private fun guideChannelColor(): Color =
+    if (MaterialTheme.nuvio.colors.background.luminance() > 0.5f) MaterialTheme.nuvio.colors.surfaceCard else Color(0xFF111923)
+
+/** The preview uses existing programme data only and appears after a short, stable TV focus. */
+internal fun guideUsesAsgardPreview(wideGuide: Boolean, television: Boolean): Boolean = wideGuide && television
 
 internal fun compactGuideRowHeight(wideGuide: Boolean, detailed: Boolean, compact: Boolean, twoLineNames: Boolean): Dp = when {
     detailed -> 88.dp
@@ -230,8 +245,8 @@ private fun LiveTvGuideContent(
 ) {
     val tokens = MaterialTheme.nuvio
     val channelColumnWidth = if (wideGuide) WideChannelColumnWidth else PortraitChannelColumnWidth
-    val rulerHeight = if (wideGuide) 32.dp else 34.dp
-    val rowGap = if (wideGuide) 3.dp else RowGap
+    val rulerHeight = if (wideGuide) 30.dp else 34.dp
+    val rowGap = if (wideGuide) 2.dp else RowGap
     val state by remember {
         LiveTvRepository.ensureLoaded()
         LiveTvViewState.list
@@ -561,10 +576,22 @@ private fun LiveTvGuideContent(
             sections.map { it.group }.distinctBy { it.id }.filterNot { it.id == ChannelGroup.ALL }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
+    val previewEnabled = guideUsesAsgardPreview(wideGuide, television)
+    var previewTarget by remember(activeGroupId, playlistId, searching, searchShows, previewEnabled) {
+        mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null)
+    }
+    var preview by remember(activeGroupId, playlistId, searching, searchShows, previewEnabled) {
+        mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null)
+    }
+    LaunchedEffect(previewTarget) {
+        delay(180)
+        preview = previewTarget
+    }
+
+    Column(modifier = Modifier.fillMaxSize().background(guideBackgroundColor()).statusBarsPadding().liveTvSideInsets()) {
         // One compact toolbar: the full group list is composed only on demand.
         Row(
-            modifier = Modifier.fillMaxWidth().height(if (wideGuide) 46.dp else 52.dp)
+            modifier = Modifier.fillMaxWidth().height(if (wideGuide) 44.dp else 52.dp)
                 .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -592,19 +619,24 @@ private fun LiveTvGuideContent(
                 focusRequester = if (television) guideFocus else null,
             )
             GuideRoundButton(
-                icon = if (searching) Icons.Filled.Close else Icons.Filled.Search,
+                icon = if (searching) Icons.Rounded.Close else Icons.Rounded.Search,
                 description = if (searching) stringResource(Res.string.action_close) else stringResource(Res.string.livetv_search_hint),
                 onClick = { initialCategoryHandled = true; searching = !searching; if (!searching) query = "" },
                 active = searching,
             )
             GuideRoundButton(
-                icon = Icons.Filled.Tune,
+                icon = Icons.Rounded.Tune,
                 description = if (languageActive || coverageActive) stringResource(Res.string.livetv_guide_filtered)
                     else stringResource(Res.string.livetv_guide_filters),
                 onClick = { showFilters = true },
                 active = languageActive || coverageActive,
             )
-            GuideRoundButton(icon = Icons.Filled.Schedule, description = stringResource(Res.string.livetv_guide_now), onClick = ::jumpToNow)
+            if (previewEnabled) {
+                Text(formatClock(now), style = MaterialTheme.typography.labelLarge,
+                    color = guideAccentColor(), fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 4.dp))
+            }
+            GuideRoundButton(icon = Icons.Rounded.Schedule, description = stringResource(Res.string.livetv_guide_now), onClick = ::jumpToNow)
         }
         AnimatedVisibility(visible = searching) {
             Column {
@@ -671,7 +703,7 @@ private fun LiveTvGuideContent(
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(rowGap),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 2.dp, bottom = nuvioSafeBottomPadding(if (wideGuide) 4.dp else 12.dp)),
         ) {
@@ -713,7 +745,15 @@ private fun LiveTvGuideContent(
                     pxPerMs = ::pxPerMs,
                     onPlay = { playFromGuide(channel, programs[channel.key]?.firstOrNull { it.isLive(now) }?.title) },
                     onProgram = { detail = channel to it },
+                    onProgramFocused = if (previewEnabled) { program ->
+                        previewTarget = channel to program
+                    } else null,
                 )
+            }
+        }
+        if (previewEnabled && !searching) {
+            preview?.let { (channel, program) ->
+                AsgardGuidePreview(channel, program)
             }
         }
         }
@@ -767,6 +807,39 @@ private fun LiveTvGuideContent(
     }
 }
 
+/** Non-interactive detail strip: it never starts a stream or fetches a full guide. */
+@Composable
+private fun AsgardGuidePreview(channel: LiveChannel, program: EpgProgram) {
+    val tokens = MaterialTheme.nuvio
+    val accent = guideAccentColor()
+    val schedule = formatClock(program.startMs) + " – " + formatClock(program.stopMs)
+    val metadata = listOfNotNull(channel.name, schedule, program.category?.takeIf { it.isNotBlank() })
+        .joinToString("  ·  ")
+    Column(modifier = Modifier.fillMaxWidth().background(guideBackgroundColor())
+        .padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = nuvioSafeBottomPadding(4.dp))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(accent.copy(alpha = 0.6f)))
+        Row(
+            modifier = Modifier.fillMaxWidth().height(72.dp).padding(top = 4.dp)
+                .clip(RoundedCornerShape(7.dp)).background(guideChannelColor()).padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            LogoFill(channel, Modifier.size(54.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                Text(localizedGuideTitle(program.title), style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold, color = tokens.colors.textPrimary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(metadata, style = MaterialTheme.typography.labelSmall,
+                    color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                program.descriptionText?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun NowLine(gridStart: Long, now: Long, pxPerMs: () -> Float, height: Dp) {
     // Settings > Live TV > Channel Display > Now line (shared with the TV app).
@@ -795,6 +868,7 @@ private fun GuideRow(
     pxPerMs: () -> Float,
     onPlay: () -> Unit,
     onProgram: (EpgProgram) -> Unit,
+    onProgramFocused: ((EpgProgram) -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val density = LocalDensity.current
@@ -803,7 +877,8 @@ private fun GuideRow(
     val shape = RoundedCornerShape(if (wideGuide) 5.dp else 8.dp)
     val accent = guideAccentColor()
     val compactLayout = wideGuide && !settings.detailedGuideRows
-    val cellGap = if (wideGuide) 3.dp else NuvioTokens.Space.s4
+    val cellGap = if (wideGuide) 2.dp else NuvioTokens.Space.s4
+    val programSurface = guideSurfaceColor()
     Row(modifier = Modifier.fillMaxWidth().height(rowHeight)) {
         GuideChannelTile(
             channel = channel,
@@ -819,7 +894,7 @@ private fun GuideRow(
             Box(modifier = Modifier.width(totalWidth).fillMaxHeight()) {
                 if (loaded && programs.isEmpty()) {
                     Box(
-                        modifier = Modifier.fillMaxSize().padding(end = cellGap).clip(shape).background(tokens.colors.surface.copy(alpha = 0.6f)),
+                        modifier = Modifier.fillMaxSize().padding(end = cellGap).clip(shape).background(programSurface.copy(alpha = 0.65f)),
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(stringResource(Res.string.livetv_guide_no_info), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(start = NuvioTokens.Space.s12))
@@ -839,13 +914,13 @@ private fun GuideRow(
                                 .width(w)
                                 .fillMaxHeight()
                                 .clip(shape)
-                                .background(tokens.colors.surface)
-                                .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
+                                .background(programSurface)
+                                .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.045f), shape)
                                 .tvFocusRing().clickable { onProgram(EpgProgram(startMs = gap.startMs, stopMs = gap.stopMs, title = channel.name)) },
                             contentAlignment = Alignment.CenterStart,
                         ) {
                             Row(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
-                                Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
+                                Icon(Icons.Rounded.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
                                 Text(formatClock(gap.startMs), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
                             }
                         }
@@ -867,8 +942,11 @@ private fun GuideRow(
                             .width(w)
                             .fillMaxHeight()
                             .clip(shape)
-                            .background(if (live) accent.copy(alpha = 0.15f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
-                            .border(1.dp, if (live) accent.copy(alpha = 0.55f) else tokens.colors.textPrimary.copy(alpha = 0.08f), shape)
+                            .background(if (live) accent.copy(alpha = 0.14f).compositeOver(programSurface) else programSurface)
+                            .border(1.dp, if (live) accent.copy(alpha = 0.42f) else tokens.colors.textPrimary.copy(alpha = 0.045f), shape)
+                            .then(if (onProgramFocused != null) Modifier.onFocusChanged {
+                                if (it.isFocused) onProgramFocused(p)
+                            } else Modifier)
                             .tvFocusRing().clickable { onProgram(p) },
                     ) {
                         // Keep the title of the current airing visible when its start is offscreen.
@@ -893,7 +971,7 @@ private fun GuideRow(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
                                 if (replayable) {
-                                    Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
+                                    Icon(Icons.Rounded.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
                                 }
                                 Text(
                                     text = localizedGuideTitle(p.title) +
@@ -962,8 +1040,8 @@ private fun GuideChannelTile(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
-                .background(tokens.colors.surface)
-                .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
+                .background(guideChannelColor())
+                .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.04f), shape)
                 .tvFocusRing().clickable(onClick = onPlay)
                 .padding(top = if (!showLogo && quality != null) NuvioTokens.Space.s12 else 0.dp)
                 .padding(NuvioTokens.Space.s3),
@@ -1004,6 +1082,8 @@ private fun GuideChannelTile(
                                         Text(
                                             it, style = MaterialTheme.typography.labelSmall,
                                             color = guideAccentColor(), fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.background(guideAccentColor().copy(alpha = 0.12f), RoundedCornerShape(3.dp))
+                                                .padding(horizontal = 4.dp),
                                             maxLines = 1,
                                         )
                                     }
@@ -1106,7 +1186,7 @@ private fun GuideCategoryButton(title: String, description: String, onClick: () 
         Row(
             modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth().height(38.dp)
                 .clip(shape)
-                .background(tokens.colors.surface)
+                .background(guideChannelColor())
                 .border(1.dp, accent.copy(alpha = 0.45f), shape)
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .tvFocusRing().clickable(role = Role.Button, onClick = onClick)
@@ -1122,7 +1202,7 @@ private fun GuideCategoryButton(title: String, description: String, onClick: () 
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -1240,7 +1320,7 @@ private fun GuideShowResults(
                             style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    if (replayable) Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(16.dp))
+                    if (replayable) Icon(Icons.Rounded.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -1259,8 +1339,8 @@ private fun GuideSearchNote(text: String) {
 private fun GuideRoundButton(icon: ImageVector, description: String, onClick: () -> Unit, active: Boolean = false) {
     val tokens = MaterialTheme.nuvio
     Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape)
-            .background(if (active) guideAccentColor().copy(alpha = 0.14f) else tokens.colors.surface)
+        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(9.dp))
+            .background(if (active) guideAccentColor().copy(alpha = 0.16f) else guideChannelColor())
             .tvFocusRing().clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

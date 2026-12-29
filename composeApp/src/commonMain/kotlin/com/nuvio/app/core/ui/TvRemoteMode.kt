@@ -50,7 +50,7 @@ internal fun Key.isTvNavigationKey(): Boolean =
         this == Key.DirectionLeft || this == Key.DirectionRight ||
         this == Key.DirectionCenter || this == Key.Enter
 
-/** Add an unambiguous Valhalla gold selection outline without changing touch layouts. */
+/** Add an unambiguous Valhalla IO ice-blue selection outline without changing touch layouts. */
 internal fun Modifier.tvFocusRing(): Modifier = composed {
     if (!LocalTvRemoteMode.current) {
         Modifier
@@ -62,7 +62,7 @@ internal fun Modifier.tvFocusRing(): Modifier = composed {
                 val stroke = 3.dp.toPx()
                 if (focused && size.width > stroke && size.height > stroke) {
                     drawRoundRect(
-                        color = Color(0xFFFFD477),
+                        color = Color(0xFF79C7FF),
                         topLeft = Offset(stroke / 2, stroke / 2),
                         size = Size(size.width - stroke, size.height - stroke),
                         cornerRadius = CornerRadius(10.dp.toPx()),
@@ -90,10 +90,10 @@ internal fun TvRemoteNavigationBar(items: List<FloatingNavigationItem>, active: 
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items.forEachIndexed { index, item ->
-            val tint = if (item.selected) Color(0xFFFFD477) else Color.White
+            val tint = if (item.selected) Color(0xFF79C7FF) else Color.White
             Column(
                 modifier = Modifier.weight(1f)
-                    .background(if (item.selected) Color(0xFF282722) else Color.Transparent, RoundedCornerShape(10.dp))
+                    .background(if (item.selected) Color(0xFF17283B) else Color.Transparent, RoundedCornerShape(10.dp))
                     .then(if (index == selectedIndex) Modifier.focusRequester(requester) else Modifier)
                     .tvFocusRing()
                     .selectable(selected = item.selected, enabled = active, role = Role.Tab, onClick = item.onClick)
