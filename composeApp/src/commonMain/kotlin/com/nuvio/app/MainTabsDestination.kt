@@ -1,6 +1,7 @@
 package com.nuvio.app
 
 import com.nuvio.app.core.ui.LocalTvRemoteMode
+import com.nuvio.app.core.ui.LocalTvSelectedTabFocus
 import com.nuvio.app.core.ui.TvRemoteNavigationBar
 
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -93,6 +95,7 @@ internal fun MainTabsDestination(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val television = LocalTvRemoteMode.current
+        val selectedTvTabFocus = remember { FocusRequester() }
         val useMenu = PhoneMenu.supported && !useNativeNavigation
         val mediaShowing by MediaPages.showing.collectAsStateWithLifecycle()
         val isTabletLayout = rememberTabLayout(
@@ -244,7 +247,10 @@ internal fun MainTabsDestination(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0),
             topBar = {
-                if (television) TvRemoteNavigationBar(floatingNavigationItems, rootRouteActive && initialHomeReady)
+                if (television) TvRemoteNavigationBar(
+                    floatingNavigationItems, rootRouteActive && initialHomeReady,
+                    selectedTabFocus = selectedTvTabFocus,
+                )
             },
             bottomBar = {
                 if (!television && !isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC && useMenu) {
@@ -341,6 +347,7 @@ internal fun MainTabsDestination(
                 CompositionLocalProvider(
                     LocalNuvioBottomNavigationOverlayPadding provides (if (television) 0.dp else if (useNativeBottomTabs) 49.dp else if (!isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC) 72.dp else 0.dp) + musicBarRoom,
                     LocalNuvioNavBarScrollState provides navBarScrollState,
+                    LocalTvSelectedTabFocus provides (if (television && rootRouteActive) selectedTvTabFocus else null),
                 ) {
                     AppTabHost(
                         selectedTab = selectedTab,

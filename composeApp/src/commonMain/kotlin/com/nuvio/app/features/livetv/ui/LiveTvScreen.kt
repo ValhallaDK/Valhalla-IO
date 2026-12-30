@@ -1,6 +1,11 @@
 package com.nuvio.app.features.livetv.ui
 
 import com.nuvio.app.core.ui.tvFocusRing
+import com.nuvio.app.core.ui.tvReturnToRootNavigation
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -83,6 +88,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -180,6 +188,7 @@ fun LiveTvScreen(
     onOpenMultiview: () -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
+    val television = LocalTvRemoteMode.current
     // Restore the open groups and the scroll position when coming back from the player.
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = LiveTvListMemory.scrollIndex,
@@ -267,6 +276,11 @@ fun LiveTvScreen(
     // Where the sticky header ends, so the open group's name can sit pinned just under it.
     var boxTopPx by remember { mutableStateOf(0f) }
     var headerBottomPx by remember { mutableStateOf(0f) }
+    // On a fresh TV installation, setup is the only meaningful action. Avoid forcing
+    // remote users through Search, Guide and Multiview before they have a playlist.
+    val tvNeedsPlaylist = television && playlists.isEmpty() && !state.hasSources
+    val hasHeaderOverflow = !tvNeedsPlaylist && (state.hasSources || (!menuInUse && (showMusic || showVideos)))
+    val overflowFocus = remember { FocusRequester() }
     val showList = state.hasSources && !(searching && query.isNotBlank())
     // The open group whose channels are at the top of the list, once its own card has scrolled away.
     val pinnedGroupId by remember(sections, showList) {
@@ -315,8 +329,8 @@ fun LiveTvScreen(
                     NuvioScreenHeader(
                         title = stringResource(Res.string.livetv_title),
                         actions = {
-                            if (state.hasSources || (!menuInUse && (showMusic || showVideos))) {
-                                IconButton(onClick = { overflow = true }) {
+                            if (hasHeaderOverflow) {
+                                IconButton(modifier = (if (television) Modifier.focusRequester(overflowFocus).tvReturnToRootNavigation().tvFocusRing() else Modifier), onClick = { overflow = true }) {
                                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.livetv_manage_menu), tint = tokens.colors.textPrimary)
                                 }
                                 Menu(expanded = overflow, onDismissRequest = { overflow = false }) {
@@ -328,8 +342,23 @@ fun LiveTvScreen(
                             }
                         },
                     )
-                    Row(modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(bottom = NuvioTokens.Space.s4)) {
-                        headerActions.forEach { a -> HeaderButton(a, Modifier.weight(1f)) }
+                    if (!tvNeedsPlaylist) {
+                        Row(
+                            modifier = (if (television) Modifier.widthIn(max = 760.dp).fillMaxWidth() else Modifier.fillMaxWidth().widthIn(max = 560.dp))
+                                .padding(bottom = NuvioTokens.Space.s4),
+                            horizontalArrangement = if (television) Arrangement.spacedBy(6.dp) else Arrangement.Start,
+                        ) {
+                            // Up returns to the selected root tab, except at the last
+                            // action where it reaches the title's Manage/Update overflow.
+                            headerActions.forEachIndexed { index, a ->
+                                val actionModifier = Modifier.weight(1f)
+                                HeaderButton(a, when {
+                                    !television -> actionModifier
+                                    hasHeaderOverflow && index == headerActions.lastIndex -> actionModifier.focusProperties { up = overflowFocus }
+                                    else -> actionModifier.tvReturnToRootNavigation()
+                                })
+                            }
+                        }
                     }
                     PlaylistDropdown(
                         choices = playlistChoices,
@@ -519,7 +548,28 @@ private fun EmptyLiveTv(onOpenSettings: () -> Unit) {
         Text(stringResource(Res.string.livetv_empty_title), style = MaterialTheme.typography.titleLarge, color = tokens.colors.textPrimary)
         Text(stringResource(Res.string.livetv_empty_body), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted)
         Spacer(Modifier.height(NuvioTokens.Space.s8))
-        NuvioPrimaryButton(text = stringResource(Res.string.livetv_add_playlist), onClick = onOpenSettings)
+        val label = stringResource(Res.string.livetv_add_playlist)
+        if (LocalTvRemoteMode.current) TvPlaylistSetupAction(label, onOpenSettings)
+        else NuvioPrimaryButton(text = label, onClick = onOpenSettings)
+    }
+}
+
+/** A single, legible D-pad destination on the new-install TV screen. */
+@Composable
+internal fun TvPlaylistSetupAction(text: String, onClick: () -> Unit) {
+    val tokens = MaterialTheme.nuvio
+    Button(
+        onClick = onClick,
+        modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 54.dp)
+            .tvReturnToRootNavigation().tvFocusRing(),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, tokens.colors.borderFocus),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = tokens.colors.surfaceCard,
+            contentColor = tokens.colors.textPrimary,
+        ),
+    ) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -915,13 +965,16 @@ private class HeaderAction(
 @Composable
 private fun HeaderButton(a: HeaderAction, modifier: Modifier = Modifier) {
     val tokens = MaterialTheme.nuvio
+    val television = LocalTvRemoteMode.current
     Column(
-        modifier = modifier.heightIn(min = 52.dp).tvFocusRing().clickable(onClick = a.onClick).padding(vertical = NuvioTokens.Space.s4),
+        modifier = modifier.heightIn(min = if (television) 64.dp else 52.dp)
+            .then(if (television) Modifier.clip(RoundedCornerShape(12.dp)).background(tokens.colors.surfaceCard) else Modifier)
+            .tvFocusRing().clickable(onClick = a.onClick).padding(vertical = NuvioTokens.Space.s4),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(if (a.showClose) Icons.Rounded.Close else a.icon, contentDescription = a.label, tint = a.tint, modifier = Modifier.size(24.dp))
-        Text(a.short, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = if (a.tint == tokens.colors.textPrimary) tokens.colors.textSecondary else a.tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+        Text(a.short, style = MaterialTheme.typography.labelSmall.copy(fontSize = if (television) 14.sp else 11.sp), color = if (a.tint == tokens.colors.textPrimary) (if (television) tokens.colors.textPrimary else tokens.colors.textSecondary) else a.tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
     }
 }
 

@@ -38,14 +38,16 @@ internal fun RootTabHost(
     val parentLifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val hostActive = active && parentLifecycleState.isAtLeast(Lifecycle.State.STARTED)
     val focusManager = LocalFocusManager.current
-    DisposableEffect(selectedTab, hostActive, profileId) {
+    val television = LocalTvRemoteMode.current
+    // On TV the persistent navigation row owns focus when a tab is selected. Clearing
+    // the entire window here would also clear that row, causing remote focus to jump.
+    DisposableEffect(if (television) null else selectedTab, hostActive, profileId, television) {
         onDispose { focusManager.clearFocus(force = true) }
     }
 
     key(profileId) {
         val tabStateHolder = rememberSaveableStateHolder()
         val visitedTabs = remember { mutableSetOf<AppScreenTab>() }
-        val television = LocalTvRemoteMode.current
         val displayedTabs = remember(selectedTab, television) {
             if (television) listOf(selectedTab) else (visitedTabs + selectedTab).toList()
         }
