@@ -33,10 +33,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.DialogButton
 import com.nuvio.app.core.ui.DialogButtonStyle
@@ -45,6 +50,8 @@ import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import com.nuvio.app.core.ui.tvFocusRing
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
@@ -280,6 +287,11 @@ internal fun PlaylistContentPicker(playlistId: String, newlyAdded: Boolean, onDi
                 playlistCountryAliases[it.country].orEmpty().any { alias -> alias.contains(countryQuery) })
     }
 
+    val tvRemote = LocalTvRemoteMode.current
+    val primaryAction = remember { FocusRequester() }
+    val canContinue = ready && entries.isNotEmpty() && owner == expectedOwner && !saving
+    val selectionActionFocus = primaryAction.takeIf { tvRemote && canContinue }
+
     DialogSurface(
         onDismissRequest = { if (!saving) onDismiss() },
         title = stringResource(Res.string.valhalla_playlist_choose_content),
@@ -302,22 +314,22 @@ internal fun PlaylistContentPicker(playlistId: String, newlyAdded: Boolean, onDi
                     Text(stringResource(Res.string.valhalla_playlist_count, selectedCount, entries.size),
                         style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { selection = selection.all(true) }) {
+                        TextButton(modifier = Modifier.tvFocusRing(), onClick = { selection = selection.all(true) }) {
                             Text(stringResource(Res.string.valhalla_playlist_select_all))
                         }
-                        TextButton(onClick = { selection = selection.all(false) }) {
+                        TextButton(modifier = Modifier.tvFocusRing(), onClick = { selection = selection.all(false) }) {
                             Text(stringResource(Res.string.valhalla_playlist_select_none))
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = countryMode, onClick = { countryMode = true; query = "" },
+                        FilterChip(modifier = Modifier.tvFocusRing(), selected = countryMode, onClick = { countryMode = true; query = "" },
                             label = { Text(stringResource(Res.string.valhalla_playlist_countries)) })
-                        FilterChip(selected = !countryMode, onClick = { countryMode = false; query = "" },
+                        FilterChip(modifier = Modifier.tvFocusRing(), selected = !countryMode, onClick = { countryMode = false; query = "" },
                             label = { Text(stringResource(Res.string.valhalla_playlist_categories)) })
                     }
                     if (!countryMode) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(listOf(null, PlaylistContentKind.LIVE, PlaylistContentKind.MOVIE, PlaylistContentKind.SERIES)) { kind ->
-                            FilterChip(selected = kindFilter == kind, onClick = { kindFilter = kind },
+                            FilterChip(modifier = Modifier.tvFocusRing(), selected = kindFilter == kind, onClick = { kindFilter = kind },
                                 label = { Text(contentKindLabel(kind)) })
                         }
                     }
@@ -344,6 +356,7 @@ internal fun PlaylistContentPicker(playlistId: String, newlyAdded: Boolean, onDi
                             rows.size -> ToggleableState.On
                             else -> ToggleableState.Indeterminate
                         },
+                        actionFocus = selectionActionFocus,
                         onToggle = { selection = selection.country(code, n != rows.size, entries) },
                     )
                 }
@@ -357,6 +370,7 @@ internal fun PlaylistContentPicker(playlistId: String, newlyAdded: Boolean, onDi
                         title = entry.title,
                         subtitle = "${contentKindLabel(entry.kind)} · ${entry.count}",
                         state = if (checked) ToggleableState.On else ToggleableState.Off,
+                        actionFocus = selectionActionFocus,
                         onToggle = { selection = selection.category(entry, !checked) },
                     )
                 }
@@ -371,7 +385,8 @@ internal fun PlaylistContentPicker(playlistId: String, newlyAdded: Boolean, onDi
             DialogButton(
                 text = stringResource(if (saving) Res.string.valhalla_playlist_saving
                     else if (selectedCount == 0) Res.string.valhalla_playlist_save_choices else Res.string.valhalla_playlist_next),
-                enabled = ready && entries.isNotEmpty() && owner == expectedOwner && !saving,
+                enabled = canContinue,
+                modifier = if (tvRemote) Modifier.focusRequester(primaryAction) else Modifier,
                 style = DialogButtonStyle.Primary,
                 onClick = { if (selectedCount > 0) priorityStep = true else saveChoices() },
             )
@@ -404,6 +419,10 @@ private fun PlaylistPriorityPicker(
             playlistCountryAliases[it.country].orEmpty().any { alias -> alias.contains(query.trim(), ignoreCase = true) })
     }
 
+    val tvRemote = LocalTvRemoteMode.current
+    val primaryAction = remember { FocusRequester() }
+    val priorityActionFocus = primaryAction.takeIf { tvRemote && canSave && !saving }
+
     DialogSurface(
         onDismissRequest = { if (!saving) onBack() },
         title = stringResource(Res.string.valhalla_playlist_prioritize),
@@ -420,6 +439,7 @@ private fun PlaylistPriorityPicker(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(kinds, key = { it.name }) { type ->
                             FilterChip(
+                                modifier = Modifier.tvFocusRing(),
                                 selected = kind == type,
                                 enabled = !saving,
                                 onClick = { kind = type; query = "" },
@@ -434,6 +454,7 @@ private fun PlaylistPriorityPicker(
                             modifier = Modifier.weight(1f),
                         )
                         if (picked.isNotEmpty()) TextButton(
+                            modifier = Modifier.tvFocusRing(),
                             onClick = { onPriorityChange(priorityKeys.filterNot { it in pickedKeys }) },
                             enabled = !saving,
                         ) { Text(stringResource(Res.string.valhalla_playlist_priority_clear)) }
@@ -458,17 +479,17 @@ private fun PlaylistPriorityPicker(
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
-                    IconButton(enabled = !saving && index > 0, onClick = {
+                    IconButton(modifier = Modifier.tvFocusRing(), enabled = !saving && index > 0, onClick = {
                         picked.getOrNull(index - 1)?.let {
                             onPriorityChange(swapPlaylistPriority(priorityKeys, entry.key, it.key))
                         }
                     }) { Icon(Icons.Filled.ArrowUpward, stringResource(Res.string.valhalla_playlist_priority_up)) }
-                    IconButton(enabled = !saving && index < picked.lastIndex, onClick = {
+                    IconButton(modifier = Modifier.tvFocusRing(), enabled = !saving && index < picked.lastIndex, onClick = {
                         picked.getOrNull(index + 1)?.let {
                             onPriorityChange(swapPlaylistPriority(priorityKeys, entry.key, it.key))
                         }
                     }) { Icon(Icons.Filled.ArrowDownward, stringResource(Res.string.valhalla_playlist_priority_down)) }
-                    IconButton(enabled = !saving, onClick = { onPriorityChange(priorityKeys.filterNot { it == entry.key }) }) {
+                    IconButton(modifier = Modifier.tvFocusRing(), enabled = !saving, onClick = { onPriorityChange(priorityKeys.filterNot { it == entry.key }) }) {
                         Icon(Icons.Filled.Close, stringResource(Res.string.valhalla_playlist_priority_remove))
                     }
                 }
@@ -490,6 +511,7 @@ private fun PlaylistPriorityPicker(
                     subtitle = "${contentKindLabel(entry.kind)} · ${entry.count}",
                     state = ToggleableState.Off,
                     enabled = !saving,
+                    actionFocus = priorityActionFocus,
                     onToggle = { onPriorityChange((priorityKeys + entry.key).distinct()) },
                 )
             }
@@ -499,6 +521,7 @@ private fun PlaylistPriorityPicker(
             DialogButton(
                 text = stringResource(if (saving) Res.string.valhalla_playlist_saving else Res.string.valhalla_playlist_save_choices),
                 enabled = !saving && canSave,
+                modifier = if (tvRemote) Modifier.focusRequester(primaryAction) else Modifier,
                 style = DialogButtonStyle.Primary,
                 onClick = onSave,
             )
@@ -507,9 +530,25 @@ private fun PlaylistPriorityPicker(
 }
 
 @Composable
-private fun ContentPickerRow(title: String, subtitle: String, state: ToggleableState, enabled: Boolean = true, onToggle: () -> Unit) {
+internal fun ContentPickerRow(
+    title: String,
+    subtitle: String,
+    state: ToggleableState,
+    enabled: Boolean = true,
+    actionFocus: FocusRequester? = null,
+    onToggle: () -> Unit,
+) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val shortcut = if (LocalTvRemoteMode.current && actionFocus != null) {
+        Modifier.focusProperties {
+            // The footer is visible while the long list scrolls. A directional shortcut avoids
+            // stepping through every last country/category merely to reach Next or Save.
+            if (rtl) left = actionFocus else right = actionFocus
+        }
+    } else Modifier
     Row(
-        modifier = Modifier.fillMaxWidth().triStateToggleable(state = state, enabled = enabled, role = Role.Checkbox, onClick = onToggle)
+        modifier = Modifier.fillMaxWidth().then(shortcut).tvFocusRing()
+            .triStateToggleable(state = state, enabled = enabled, role = Role.Checkbox, onClick = onToggle)
             .padding(vertical = 5.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
