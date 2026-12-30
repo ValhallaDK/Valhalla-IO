@@ -4,7 +4,7 @@
 
 **Independent Android fork of [Nuvio + IPTV Mobile](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile), with Valhalla branding.**
 
-[Valhalla IO Android builds](https://github.com/ValhallaDK/ValhallaTV-Mobile/actions/workflows/valhalla-android.yml) · [Fork build and account notes](docs/VALHALLA_MOBILE.md)
+[Valhalla IO Android builds](https://github.com/ValhallaDK/Valhalla-IO/actions/workflows/valhalla-android.yml) · [Fork build and account notes](docs/VALHALLA_MOBILE.md)
 
 The original upstream features and project credits are documented below. Valhalla IO builds and services are tested separately.
 

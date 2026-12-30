@@ -22,7 +22,7 @@ Valhalla IO is the independent blue Nuvio-based app. Do not edit the separate Va
 - Do not claim real-device FPS, RAM, battery, data savings or stability without measurements. Clearly distinguish deterministic tests, CI compilation, and real-device validation.
 
 ## Project boundary and recovery
-- This repository is exclusively https://github.com/ValhallaDK/ValhallaTV-Mobile (Valhalla IO, fork of NuvioPlusIPTV-Mobile). Never modify, merge, or copy app UI/navigation from https://github.com/ValhallaDK/Valhalla (the distinct ValhallaTV app). Check repository and branch for every write.
+- This repository is exclusively https://github.com/ValhallaDK/Valhalla-IO (Valhalla IO, fork of NuvioPlusIPTV-Mobile). Never modify, merge, or copy app UI/navigation from https://github.com/ValhallaDK/Valhalla (the distinct ValhallaTV app). Check repository and branch for every write.
 - During recovery, work only on recovery/valhalla-io-pre-tv until the user validates the TV user flows. Preserve the existing main history. Do not equate simulation or host test success with a real Android TV/Google TV pass.
 - Start from the original Nuvio-based layout, not a new TV root navigation rewrite. Test one small behavior change at a time; do not generate or distribute new APKs for cosmetic changes or small fixes.
 - Restore independent blue branding and verified dual-ARM packaging in later isolated commits, not during the initial exact application-source comparison.

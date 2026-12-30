@@ -1,6 +1,6 @@
 # Valhalla IO recovery baseline
 
-**Project:** Valhalla IO, the independent NuvioPlusIPTV-Mobile fork at `ValhallaDK/ValhallaTV-Mobile`. Not ValhallaTV (`ValhallaDK/Valhalla`); that separate project must not be changed.
+**Project:** Valhalla IO, the independent NuvioPlusIPTV-Mobile fork at `ValhallaDK/Valhalla-IO`. Not ValhallaTV (`ValhallaDK/Valhalla`); that separate project must not be changed.
 
 ## Incident and checkpoint
 
