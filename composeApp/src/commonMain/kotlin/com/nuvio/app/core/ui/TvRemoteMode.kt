@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
@@ -35,7 +36,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -78,10 +81,21 @@ internal fun Modifier.tvFocusRing(): Modifier = composed {
 internal fun TvRemoteNavigationBar(items: List<FloatingNavigationItem>, active: Boolean) {
     val selectedIndex = items.indexOfFirst { it.selected }.coerceAtLeast(0)
     val requester = remember { FocusRequester() }
+    val inputMode = LocalInputModeManager.current
     LaunchedEffect(active, selectedIndex, items.size) {
         if (active && items.isNotEmpty()) {
-            withFrameNanos { }
-            runCatching { requester.requestFocus() }
+            // A TV host (or a remote paired after touch input) can still be in touch mode.
+            // Establish keyboard focus before requesting the selected tab. No touch layouts
+            // use this TV-specific navigation bar.
+            if (inputMode.inputMode != InputMode.Keyboard) {
+                inputMode.requestInputMode(InputMode.Keyboard)
+            }
+            // Wait for the selected tab to be attached after a navigation transition.
+            // A second frame is enough for the platform input-mode transition to settle.
+            repeat(2) {
+                withFrameNanos { }
+                if (runCatching { requester.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            }
         }
     }
     Row(
@@ -95,6 +109,9 @@ internal fun TvRemoteNavigationBar(items: List<FloatingNavigationItem>, active: 
                 modifier = Modifier.weight(1f)
                     .background(if (item.selected) Color(0xFF17283B) else Color.Transparent, RoundedCornerShape(10.dp))
                     .then(if (index == selectedIndex) Modifier.focusRequester(requester) else Modifier)
+                    // Selectable's default focusability can depend on the input mode.
+                    // An active TV tab is a real remote focus target even when touch is present.
+                    .focusProperties { canFocus = active }
                     .tvFocusRing()
                     .selectable(selected = item.selected, enabled = active, role = Role.Tab, onClick = item.onClick)
                     .padding(horizontal = 4.dp, vertical = 6.dp),
