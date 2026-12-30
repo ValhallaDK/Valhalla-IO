@@ -21,3 +21,10 @@ Main is retained as a fallback and evidence source. Promotion of recovery to mai
 ## First isolated remote-navigation change
 
 Preserve the original Nuvio Compose navigation row and existing tab host and layout. The TV-specific changes detect a television/Leanback host, add visible focus feedback to existing action targets rather than additional focus targets, preserve accessibility information on the original floating tabs, and avoid clearing navigation-row focus merely because the selected content tab changes. The phone path retains its existing navigation behavior. Add a host test using the real original floating bar, RootTabHost and primary button (not a synthetic replacement navigation bar). Test results and physical-device navigation still need verification. No APK is generated for this isolated change.
+
+## Product priority and validation evidence
+
+Android TV and Google TV overall, not a particular manufacturer's box, are the primary release target. Mobile/tablet touch is required and must not regress. Retain all playlist/category/guide/Sports Hub and blue branding requirements; do not promote a TV-only success that breaks mobile. Avoid adding device-vendor branches or a separate Android app.
+
+- Baseline CI run 52774808692: failed because Robolectric could not retrieve a Maven test dependency (HTTP I/O during setup; eight test classes did not execute successfully). This is not a verified application regression.
+- Remote-focus commit `fc3a4dd8bda7ce431a1f430879ff65cdf54a5e24`: GitHub Actions run 52775866835 completed successfully with the selected host regression suite, including OriginalNavigationRemoteTest. APK build and upload intentionally skipped. This is host test evidence only, not a physical TV test. Full setup, guide, settings, player and remote-only workflow remain to be verified before an APK milestone.
