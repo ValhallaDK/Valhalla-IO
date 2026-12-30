@@ -1,6 +1,7 @@
 package com.nuvio.app
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import com.nuvio.app.features.audiosync.AudioSyncFallback
 import com.nuvio.app.features.autosync.AutoSyncPreferencesAndroid
@@ -13,6 +14,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import com.nuvio.app.core.ui.LocalTvRemoteMode
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.nuvio.app.core.auth.AuthStorage
 import com.nuvio.app.core.network.ServerConfigurationStorage
@@ -186,6 +189,8 @@ open class MainActivity : AppCompatActivity() {
             CompositionLocalProvider(
                 LocalLaunchAnimationLoading provides { loadingAnimation = it },
                 LocalLaunchIcon provides launchIcon,
+                LocalTvRemoteMode provides ((LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK) ==
+                    Configuration.UI_MODE_TYPE_TELEVISION || packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)),
             ) {
                 App()
             }

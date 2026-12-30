@@ -97,6 +97,7 @@ import com.nuvio.app.core.ui.NuvioPrimaryButton
 import com.nuvio.app.core.ui.NuvioProgressBar
 import com.nuvio.app.core.ui.NuvioScreen
 import com.nuvio.app.core.ui.NuvioScreenHeader
+import com.nuvio.app.core.ui.tvFocusRing
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.core.ui.nuvio
@@ -920,7 +921,7 @@ private class HeaderAction(
 private fun HeaderButton(a: HeaderAction, modifier: Modifier = Modifier) {
     val tokens = MaterialTheme.nuvio
     Column(
-        modifier = modifier.heightIn(min = 52.dp).clickable(onClick = a.onClick).padding(vertical = NuvioTokens.Space.s4),
+        modifier = modifier.heightIn(min = 52.dp).tvFocusRing().clickable(onClick = a.onClick).padding(vertical = NuvioTokens.Space.s4),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

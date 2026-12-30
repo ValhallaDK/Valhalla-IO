@@ -244,6 +244,7 @@ private class NuvioNavigationBarScopeImpl(
                     .weight(1f)
                     .clip(RoundedCornerShape(NuvioTokens.Radius.full))
                     .background(selectedBgColor)
+                    .tvFocusRing()
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -293,6 +294,7 @@ private class NuvioNavigationBarScopeImpl(
                     .weight(1f)
                     .clip(RoundedCornerShape(NuvioTokens.Radius.full))
                     .background(selectedBgColor)
+                    .tvFocusRing()
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -340,6 +342,7 @@ private class NuvioNavigationBarScopeImpl(
                     .weight(1f)
                     .clip(RoundedCornerShape(NuvioTokens.Radius.full))
                     .background(selectedBgColor)
+                    .tvFocusRing()
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -453,6 +456,7 @@ private class NuvioClassicNavigationBarScopeImpl(
                     .fillMaxWidth()
                     .weight(1f, fill = false)
                     .clip(tokens.components.navItemShape)
+                    .tvFocusRing()
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -491,6 +495,7 @@ private class NuvioClassicNavigationBarScopeImpl(
                     .fillMaxWidth()
                     .weight(1f, fill = false)
                     .clip(tokens.components.navItemShape)
+                    .tvFocusRing()
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -523,6 +528,7 @@ private class NuvioClassicNavigationBarScopeImpl(
                     .fillMaxWidth()
                     .weight(1f, fill = false)
                     .clip(tokens.components.navItemShape)
+                    .tvFocusRing()
                     .selectable(
                         selected = selected,
                         enabled = true,

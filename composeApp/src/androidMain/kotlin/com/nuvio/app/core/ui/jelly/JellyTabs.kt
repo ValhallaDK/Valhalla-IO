@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -40,6 +41,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.FloatingNavigationItem
+import com.nuvio.app.core.ui.LocalTvRemoteMode
+import com.nuvio.app.core.ui.tvFocusRing
 import com.nuvio.app.core.ui.accentBrush
 import com.nuvio.app.core.ui.gradientMask
 import com.nuvio.app.core.ui.nuvio
@@ -135,6 +138,7 @@ internal fun JellyTabTargets(
     modifier: Modifier,
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val tvRemote = LocalTvRemoteMode.current
     Row(modifier.padding(horizontal = 4.dp).selectableGroup()) {
         items.forEachIndexed { index, item ->
             val visualIndex = visualNavIndex(index, items.size, isRtl)
@@ -144,6 +148,7 @@ internal fun JellyTabTargets(
             }
             Box(
                 modifier = Modifier.weight(1f).fillMaxHeight()
+                    .tvFocusRing()
                     .selectable(
                         selected = item.selected,
                         role = Role.Tab,
@@ -151,12 +156,15 @@ internal fun JellyTabTargets(
                         indication = null,
                         onClick = onClick,
                     )
-                    .clearAndSetSemantics {
-                        role = Role.Tab
-                        selected = item.selected
-                        contentDescription = item.label
-                        onClick { onClick(); true }
-                    },
+                    .then(
+                        if (tvRemote) Modifier.semantics { contentDescription = item.label }
+                        else Modifier.clearAndSetSemantics {
+                            role = Role.Tab
+                            selected = item.selected
+                            contentDescription = item.label
+                            onClick { onClick(); true }
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (item.content != null) {

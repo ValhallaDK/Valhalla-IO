@@ -17,3 +17,7 @@ The recovery branch restores the application source, resources, Gradle build fil
 5. Publish only a reviewed milestone after all appropriate CI gates. No claim of physical testing unless performed. Do not request uninstall or destructive data clearing merely to make a downgrade work.
 
 Main is retained as a fallback and evidence source. Promotion of recovery to main requires explicit validation and a deliberate review.
+
+## First isolated remote-navigation change
+
+Preserve the original Nuvio Compose navigation row and existing tab host and layout. The TV-specific changes detect a television/Leanback host, add visible focus feedback to existing action targets rather than additional focus targets, preserve accessibility information on the original floating tabs, and avoid clearing navigation-row focus merely because the selected content tab changes. The phone path retains its existing navigation behavior. Add a host test using the real original floating bar, RootTabHost and primary button (not a synthetic replacement navigation bar). Test results and physical-device navigation still need verification. No APK is generated for this isolated change.
